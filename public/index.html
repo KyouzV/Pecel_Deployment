@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pecel Deployment</title><link rel="stylesheet" href="style.css"></head>
+<body><main><header><span class="logo">P</span><div><h1>Pecel Deployment</h1><p>Static website deployer</p></div></header>
+<section><h2>Deploy website</h2><p>Upload ZIP berisi index.html, CSS, JavaScript, dan aset.</p>
+<form id="deploy"><label>Nama project Cloudflare Pages<input name="name" placeholder="contoh-website" required pattern="[a-z0-9]([a-z0-9-]{0,56}[a-z0-9])?"></label>
+<label>File ZIP<input type="file" name="website" accept=".zip" required></label>
+<label>Kunci demo<input type="password" id="key" required autocomplete="off"></label>
+<button type="submit">Deploy website</button></form>
+<p id="status" role="status"></p><a id="result" hidden target="_blank" rel="noopener noreferrer">Buka website ↗</a></section>
+<footer>Pecel v0.1 · PaaS prototype</footer></main><script src="app.js"></script></body></html>
