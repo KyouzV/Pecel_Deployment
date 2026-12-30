@@ -1,95 +1,35 @@
-* {
-  box-sizing: border-box;
-}
-
-[hidden] {
-  display: none !important;
-}
-
-body {
-  margin: 0;
-  background: #f4f6f2;
-  color: #17251d;
-  font: 16px system-ui, sans-serif;
-}
-
-main {
-  max-width: 680px;
-  margin: 48px auto;
-  padding: 20px;
-}
-
-header {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  margin-bottom: 26px;
-}
-
-.logo {
-  background: #226342;
-  color: white;
-  border-radius: 14px;
-  padding: 12px 19px;
-  font-size: 28px;
-  font-weight: 700;
-}
-
-h1, h2, h3, p {
-  margin: 0 0 10px;
-}
-
-header p, section p, footer {
-  color: #526458;
-}
-
-section {
-  background: white;
-  border: 1px solid #d9e2d9;
-  border-radius: 16px;
-  padding: 24px;
-}
-
-label {
-  display: block;
-  font-weight: 600;
-  margin: 18px 0;
-}
-
-input, select {
-  display: block;
-  width: 100%;
-  margin-top: 7px;
-  padding: 12px;
-  border: 1px solid #bdcbbf;
-  border-radius: 8px;
-  font: inherit;
-}
-
-button {
-  background: #226342;
-  color: white;
-  border: 0;
-  border-radius: 8px;
-  padding: 13px 20px;
-  font: inherit;
-  cursor: pointer;
-  width: 100%;
-}
-
-button:disabled {
-  opacity: .6;
-}
-
-#status, #receipt {
-  margin-top: 16px;
-}
-
-a {
-  color: #226342;
-}
-
-footer {
-  margin-top: 20px;
-  font-size: 13px;
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: #f4f6f2; color: #17251d; font: 16px system-ui, sans-serif; display: flex; min-height: 100vh; }
+.sidebar { width: 240px; flex-shrink: 0; background: #183e2c; color: white; padding: 24px 16px; }
+.brand { display: flex; align-items: center; gap: 10px; margin-bottom: 36px; }
+.logo { background: #d8edda; color: #183e2c; border-radius: 10px; padding: 8px 13px; font-size: 22px; font-weight: 700; }
+nav { display: grid; gap: 8px; }
+button { background: #226342; color: white; border: 0; border-radius: 8px; padding: 12px 18px; font: inherit; cursor: pointer; }
+button:disabled { opacity: .6; cursor: wait; }
+.nav { text-align: left; background: transparent; width: 100%; }
+.nav.active, .nav:hover { background: #326448; }
+main { flex: 1; min-width: 0; padding: 40px; max-width: 1100px; }
+h1, h2, h3, p { margin: 0 0 10px; }
+p, footer { color: #526458; }
+.panel, .project-card { background: white; border: 1px solid #d9e2d9; border-radius: 14px; padding: 22px; }
+.panel { margin-top: 20px; max-width: 620px; }
+label { display: block; font-weight: 600; margin: 16px 0; }
+input { display: block; width: 100%; margin-top: 7px; padding: 11px; border: 1px solid #bdcbbf; border-radius: 8px; font: inherit; background: white; color: #17251d; }
+form button { width: 100%; }
+[role=status] { margin-top: 12px; overflow-wrap: anywhere; }
+.project-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 16px; margin-top: 20px; }
+.project-card a { color: #226342; overflow-wrap: anywhere; }
+.project-card button { margin-top: 14px; width: 100%; }
+.actions { display: flex; gap: 8px; margin-top: 12px; }
+.secondary { background: #e5ece5; color: #183e2c; }
+dialog { border: 1px solid #bdcbbf; border-radius: 14px; padding: 24px; max-width: min(460px, 92vw); color: #17251d; }
+dialog::backdrop { background: #0007; }
+footer { margin-top: 32px; font-size: 13px; }
+@media (max-width: 700px) {
+  body { display: block; }
+  .sidebar { width: 100%; padding: 12px 16px; }
+  .brand { margin-bottom: 10px; }
+  nav { display: flex; }
+  main { padding: 20px 16px; }
 }
