@@ -59,7 +59,8 @@ async function publish(env,name,files){
  await cf(env,'/pages/assets/upsert-hashes',{...json({hashes}),token});
  const form=new FormData();form.set('manifest',JSON.stringify(manifest));form.set('branch','main');
  const d=await cf(env,project+'/deployments',{method:'POST',body:form});
- return {url:'https://'+name+'.pages.dev',deploymentId:d.id};
+ if(!d.url)fail('URL deployment tidak tersedia dari Cloudflare.',502);
+ return {url:d.url,deploymentId:d.id};
 }
 export default {async fetch(request,env){
  const url=new URL(request.url);
