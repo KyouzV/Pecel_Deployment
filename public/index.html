@@ -9,16 +9,21 @@
 </head>
 <body>
   <aside class="sidebar">
-    <div class="brand"><span class="logo">P</span><strong>Pecel Deployment</strong></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 40 40" aria-label="Logo Pecel" role="img"><rect width="40" height="40" rx="10" fill="currentColor"/><path d="M11 29V11h11c5 0 8 3 8 8s-3 8-8 8h-5v2zm6-8h5c2 0 3-1 3-3s-1-3-3-3h-5z" fill="var(--logo-ink)"/></svg><strong>PECEL</strong></div>
     <nav aria-label="Navigasi utama">
       <button type="button" class="nav active" data-page="dashboard">Dashboard</button>
       <button type="button" class="nav" data-page="projects">Projects</button>
+      <a class="repo-link" href="https://github.com/KyouzV/Pecel_Deployment" target="_blank" rel="noopener noreferrer">GitHub Repository ↗</a>
     </nav>
   </aside>
   <main>
     <section id="dashboard" class="page">
-      <h1>Dashboard</h1>
-      <p>Buat website baru dari file ZIP.</p>
+      <header class="hero">
+        <p class="eyebrow">PaaS · Dashboard</p>
+        <h1>PECEL</h1>
+        <p class="subtitle">Simple Web Hosting</p>
+        <p>Deploy website statis dari file ZIP tanpa konfigurasi hosting yang rumit.</p>
+      </header>
       <div class="panel">
         <h2>Create project</h2>
         <form id="create-form">
@@ -35,6 +40,7 @@
         </form>
         <p id="create-status" role="status"></p>
       </div>
+      <section class="use-cases"><h2>Cocok untuk apa?</h2><p>Portofolio, tugas kuliah, landing page, dan demo website statis berbasis HTML, CSS, dan JavaScript. Tidak untuk aplikasi yang membutuhkan server backend sendiri.</p></section>
     </section>
     <section id="projects" class="page" hidden>
       <h1>Projects</h1>
@@ -59,7 +65,7 @@
         <p id="update-status" role="status"></p>
       </div>
     </section>
-    <footer>Pecel v0.3 · Cloudflare Workers + Pages</footer>
+    <footer>KELOMPOK 1 PAAS (PECEL)</footer>
   </main>
   <dialog id="receipt">
     <h2>Project berhasil dibuat</h2>
