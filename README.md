@@ -1,25 +1,91 @@
-# Pecel Deployment v0.2
+# Pecel Deployment
 
-Dashboard dan API berjalan di Cloudflare Workers; setiap website menjadi project Cloudflare Pages Direct Upload di akun yang sama. File ZIP hanya untuk website statis, bukan PHP atau backend.
+Pecel adalah dashboard untuk menerbitkan website statis ke Cloudflare Pages melalui Cloudflare Workers. Cocok untuk demo tugas, presentasi, dan proyek HTML sederhana. Pengguna tidak perlu login ke akun Cloudflare pemilik dashboard.
 
-## Alur
-1. Masukkan Demo Key, nama project baru yang tersedia, dan ZIP.
-2. Worker mengekstrak dan memvalidasi ZIP, lalu mengunggah aset melalui Pages API.
-3. Simpan Project Key dari hasil. Untuk update, pilih Update project, masukkan nama dan Project Key, Demo Key, lalu upload ZIP baru. URL production tetap sama. Key bukan password pengunjung website. Belum ada editor kode di browser.
-4. Website hasil deploy bersifat publik. Satu akun Cloudflare cukup untuk demo.
+## Fitur
 
-## Setup
-Node.js 22+ untuk pengembangan. Jalankan `npm install`, `npx wrangler login`, lalu `npm run deploy`. Dashboard dan API tersedia pada URL workers.dev yang ditampilkan. Atau hubungkan repo ke Workers Builds dengan build `npm install` dan deploy `npx wrangler deploy`. Konfigurasi Wrangler di root.
+- Membuat project Pages baru dari ZIP melalui browser.
+- Memperbarui project yang sudah ada dengan Project Key yang sesuai.
+- Demo Key untuk membatasi akses ke fitur deploy.
+- Validasi nama project, ukuran, jenis file, dan struktur ZIP.
+- URL utama project (`https://nama-project.pages.dev`) tetap sama saat update.
+- Project Key dapat disalin dari hasil deploy.
 
-Di Workers & Pages > Worker > Settings > Variables and Secrets, tambahkan secret:
-- CLOUDFLARE_ACCOUNT_ID: ID akun Cloudflare
-- CLOUDFLARE_API_TOKEN: token dengan Account > Cloudflare Pages > Edit untuk akun tersebut
-- PECEL_DEMO_KEY: kunci acak untuk peserta demo
-- PROJECT_SIGNING_KEY: secret acak panjang dan berbeda dari Demo Key; dipakai untuk membuat Project Key. Jika diganti, key lama tidak berlaku lagi.
+## Cara menggunakan
 
-Jangan commit secret ke GitHub. Untuk lokal, buat .dev.vars (diabaikan Git), isi variabel di atas, lalu `npm run dev`. Gunakan HTTPS untuk demo online.
+### Membuat project
+1. Siapkan ZIP dengan `index.html` di root.
+2. Pilih **Buat project baru**, masukkan nama yang belum dipakai.
+3. Masukkan Demo Key, pilih ZIP, lalu deploy.
+4. Simpan Project Key yang ditampilkan. Buka URL hasil deploy.
 
-## Batasan
-ZIP maksimal 5 MB, 200 entri, total hasil ekstraksi 10 MB, tiap file 5 MB. index.html wajib di root. Format: html, css, js, png, jpg, jpeg, gif, svg, webp, ico, woff, woff2, txt, json. Tidak mendukung file konfigurasi Pages atau kode server. Project baru dibuat otomatis; nama yang sudah ada tidak bisa diambil alih lewat mode create. Jika pembuatan project berhasil tetapi upload gagal, project mungkin tertinggal di dashboard Cloudflare; hapus project kosong tersebut secara manual sebelum mencoba lagi. Jangan hapus project yang sudah dipakai.
+### Update project
+1. Pilih **Update project** dan masukkan nama project yang sama.
+2. Masukkan Project Key yang diperoleh saat membuat project dan Demo Key.
+3. Upload ZIP versi baru. Isi ZIP menjadi versi website yang baru, bukan tambahan ke versi lama.
+4. Deploy lalu refresh URL utama.
 
-Kuota dan batas Pages/Workers tetap berlaku. Untuk penggunaan publik, tambahkan autentikasi pengguna, pembatasan penggunaan, dan penyimpanan riwayat. Project Key harus disimpan pemilik; belum ada pemulihan otomatis. Belum diuji live tanpa secret dan akun Cloudflare.
+## Aturan penggunaan
+
+- Nama project memakai huruf kecil, angka, dan tanda hubung; panjang maksimal 58 karakter, tidak diawali atau diakhiri tanda hubung.
+- Nama yang sudah dipakai tidak bisa dibuat ulang lewat mode create. Gunakan mode update hanya jika memiliki Project Key.
+- ZIP maksimal 5 MB, maksimal 200 entri, total ekstraksi maksimal 10 MB, dan tiap file maksimal 5 MB.
+- `index.html` wajib berada di root ZIP, bukan di dalam folder pembungkus.
+- Format yang diterima: html, css, js, png, jpg, jpeg, gif, svg, webp, ico, woff, woff2, txt, json.
+- Tidak mendukung PHP, backend, database, atau konfigurasi Pages dalam ZIP. File JavaScript hanya berjalan sebagai kode sisi klien.
+- Website hasil deploy bersifat publik. Jangan sertakan password, token, atau data pribadi di file website.
+- Demo Key dan Project Key tidak boleh dibagikan sembarangan. Project Key diperlukan untuk update, bukan untuk mengunjungi website.
+
+Contoh struktur ZIP:
+
+```text
+website.zip
+├── index.html
+├── style.css
+└── script.js
+```
+
+## Fungsi kunci
+
+| Kunci | Fungsi |
+| --- | --- |
+| Demo Key | Mengizinkan penggunaan endpoint deploy Pecel. |
+| Project Key | Memvalidasi hak update untuk nama project tertentu. |
+| Project Signing Key | Secret backend untuk menghasilkan Project Key; jangan dibagikan. |
+| Cloudflare API Token | Kredensial backend untuk mengakses Pages. |
+
+Project Key dibuat berdasarkan nama project dan signing key. Jika signing key diganti, Project Key lama tidak berlaku. Belum ada fitur pemulihan key otomatis.
+
+## Kelebihan
+
+- Deploy lewat browser tanpa instalasi lokal bagi peserta.
+- URL project tetap saat diperbarui.
+- Satu akun Cloudflare dapat dipakai untuk beberapa project demo.
+- Tidak perlu memberikan API Token Cloudflare kepada peserta.
+- Cocok untuk website statis dan presentasi singkat.
+
+## Kekurangan dan batasan
+
+- Hanya website statis; belum mendukung backend atau upload HTML langsung.
+- Demo Key bersama bukan sistem akun pengguna. Peserta yang memiliki key dapat membuat project baru.
+- Semua project memakai akun Cloudflare yang sama dan berbagi kuota.
+- Belum ada riwayat versi, rollback, editor kode, atau pemulihan Project Key otomatis.
+- Jika pembuatan project berhasil tetapi upload gagal, project kosong dapat tertinggal. Periksa dashboard Cloudflare sebelum menghapusnya secara manual.
+- Batas dan kuota Cloudflare Workers serta Pages tetap berlaku. Untuk penggunaan publik, tambahkan autentikasi, pembatasan penggunaan, dan pemantauan.
+
+## Setup pengelola
+
+Node.js 22+ untuk pengembangan. Jalankan `npm install`, `npx wrangler login`, lalu `npm run deploy`. Alternatif: hubungkan repo ke Workers Builds dengan build `npm install` dan deploy `npx wrangler deploy`.
+
+Di **Workers & Pages → Worker → Settings → Variables and Secrets**:
+
+- `CLOUDFLARE_ACCOUNT_ID`: ID akun Cloudflare, variabel biasa; juga tercantum di `wrangler.jsonc`.
+- `CLOUDFLARE_API_TOKEN`: secret token dengan izin Account → Cloudflare Pages → Edit untuk akun terkait.
+- `PECEL_DEMO_KEY`: secret acak untuk peserta demo.
+- `PROJECT_SIGNING_KEY`: secret acak panjang dan berbeda dari Demo Key.
+
+Jangan commit secret ke GitHub. Untuk pengembangan lokal, buat `.dev.vars` yang diabaikan Git, isi variabel di atas, lalu jalankan `npm run dev`. Gunakan HTTPS untuk demo online.
+
+## Status
+
+Versi 0.2. Pengujian manual telah berhasil untuk upload ZIP, update dengan key benar, dan penolakan key yang salah.
