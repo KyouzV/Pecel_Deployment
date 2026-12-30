@@ -60,7 +60,7 @@ async function publish(env,name,files){
  const form=new FormData();form.set('manifest',JSON.stringify(manifest));form.set('branch','main');
  const d=await cf(env,project+'/deployments',{method:'POST',body:form});
  if(!d.url)fail('URL deployment tidak tersedia dari Cloudflare.',502);
- return {url:d.url,deploymentId:d.id};
+ return {url:'https://'+name+'.pages.dev',deploymentUrl:d.url,deploymentId:d.id};
 }
 export default {async fetch(request,env){
  const url=new URL(request.url);
