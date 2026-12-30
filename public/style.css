@@ -54,3 +54,39 @@ footer { margin-top:auto; padding-top:32px; font-size:13px; font-weight:600; let
  main { padding:24px 16px; min-height:70vh; }
  .panel,.project-card,.use-cases { padding:18px; }
 }
+
+/* Final UI polish */
+:root { --bg:#141517; --surface:#1c1d20; --raised:#25262a; --line:#333438; --text:#f2f2f3; --muted:#a4a5ad; --accent:#a99af5; --accent-hover:#bcb0ff; --logo-ink:#17151f; }
+body { font-size:15px; }
+.sidebar { background:#191a1d; padding:24px 16px; }
+.brand { margin-bottom:32px; }
+.nav { border-radius:6px; padding:10px 12px; }
+.nav.active,.nav:hover { background:#2b2935; border-color:transparent; color:#e4defe; }
+main { padding:40px 48px; }
+h1 { font-size:32px; letter-spacing:-.035em; line-height:1.2; }
+h2 { font-size:18px; letter-spacing:-.02em; }
+h3 { font-size:16px; }
+.hero { margin-bottom:32px; }
+.eyebrow { color:var(--muted); letter-spacing:.08em; margin-bottom:8px; }
+.subtitle { font-size:16px; font-weight:500; margin-top:8px; }
+.deploy-layout { gap:24px; grid-template-columns:minmax(0, 1.5fr) minmax(240px, 1fr); }
+.panel,.project-card,.use-cases { border-radius:8px; padding:24px; }
+.use-cases { border-top:1px solid var(--line); }
+label { margin:16px 0; font-size:14px; font-weight:600; }
+input { margin-top:8px; padding:12px; border-color:#424349; border-radius:6px; }
+button { border-radius:6px; padding:12px 16px; }
+.project-list { gap:16px; }
+.project-card h3 { margin-bottom:8px; overflow-wrap:anywhere; }
+footer { font-size:12px; letter-spacing:.04em; }
+dialog { border-radius:8px; }
+@media(max-width:900px) {
+ main { padding:32px 24px; }
+ .deploy-layout { grid-template-columns:1fr; }
+}
+@media(max-width:700px) {
+ .sidebar { padding:12px 16px; }
+ main { padding:24px 16px; }
+ .panel,.project-card,.use-cases { padding:16px; }
+ h1 { font-size:28px; }
+ .hero { margin-bottom:24px; }
+}
