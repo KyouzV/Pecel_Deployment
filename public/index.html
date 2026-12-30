@@ -1,13 +1,58 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pecel Deployment</title><link rel="stylesheet" href="/style.css"></head>
-<body><main><header><span class="logo">P</span><div><h1>Pecel Deployment</h1><p>Static website deployer</p></div></header>
-<section><h2>Deploy website</h2><p>Upload ZIP berisi index.html, CSS, JavaScript, dan aset.</p>
-<form id="deploy"><label>Mode<select id="mode"><option value="create">Buat project baru</option><option value="update">Update project</option></select></label>
-<label>Nama project<input id="name" placeholder="contoh-website" required maxlength="58" pattern="[a-z0-9]([a-z0-9-]{0,56}[a-z0-9])?"></label>
-<label id="key-row" hidden>Project Key<input id="project-key" type="password" autocomplete="off"></label>
-<label>File ZIP (maks. 5 MB)<input type="file" id="zip" accept=".zip,application/zip" required></label>
-<label>Kunci demo<input type="password" id="key" required autocomplete="off"></label>
-<button type="submit">Deploy website</button></form>
-<p id="status" role="status"></p><a id="result" hidden target="_blank" rel="noopener noreferrer">Buka website ↗</a>
-<div id="receipt" hidden><h3>Simpan Project Key</h3><p>Gunakan nama project dan key ini untuk update. Jangan bagikan ke orang lain.</p><input id="saved-key" readonly><button id="copy" type="button">Salin Project Key</button></div></section>
-<footer>Pecel v0.2 · Cloudflare Workers + Pages</footer></main><script src="/app.js"></script></body></html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pecel Deployment</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="logo">P</span>
+      <div>
+        <h1>Pecel Deployment</h1>
+        <p>Static website deployer</p>
+      </div>
+    </header>
+
+    <section>
+      <h2>Deploy website</h2>
+      <p>Upload ZIP berisi index.html, CSS, JavaScript, dan aset.</p>
+
+      <form id="deploy">
+        <label>Mode
+          <select id="mode">
+            <option value="create">Buat project baru</option>
+            <option value="update">Update project</option>
+          </select>
+        </label>
+        <label>Nama project
+          <input id="name" placeholder="contoh-website" required maxlength="58" pattern="[a-z0-9]([a-z0-9-]{0,56}[a-z0-9])?">
+        </label>
+        <label id="key-row" hidden>Project Key
+          <input id="project-key" type="password" autocomplete="off">
+        </label>
+        <label>File ZIP (maks. 5 MB)
+          <input type="file" id="zip" accept=".zip,application/zip" required>
+        </label>
+        <label>Kunci demo
+          <input type="password" id="key" required autocomplete="off">
+        </label>
+        <button type="submit">Deploy website</button>
+      </form>
+
+      <p id="status" role="status"></p>
+      <a id="result" hidden target="_blank" rel="noopener noreferrer">Buka website ↗</a>
+      <div id="receipt" hidden>
+        <h3>Simpan Project Key</h3>
+        <p>Gunakan nama project dan key ini untuk update. Jangan bagikan ke orang lain.</p>
+        <input id="saved-key" readonly>
+        <button id="copy" type="button">Salin Project Key</button>
+      </div>
+    </section>
+    <footer>Pecel v0.2 · Cloudflare Workers + Pages</footer>
+  </main>
+</body>
+</html>
