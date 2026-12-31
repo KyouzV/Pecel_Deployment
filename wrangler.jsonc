@@ -11,5 +11,11 @@
   },
   "vars": {
     "CLOUDFLARE_ACCOUNT_ID": "fa0b2202df64264e9629103fc5c6e6e4"
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_id": "b3b48332-9157-4dee-b19c-109de375284c"
+    }
+  ]
 }
