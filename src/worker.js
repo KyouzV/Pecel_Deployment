@@ -81,10 +81,11 @@ export default {async fetch(request,env){
  try{
  if(!env.CLOUDFLARE_ACCOUNT_ID||!env.CLOUDFLARE_API_TOKEN||!env.PECEL_DEMO_KEY||!env.PROJECT_SIGNING_KEY)fail('Konfigurasi backend belum lengkap.',503);
  if(!await equal(request.headers.get('X-Pecel-Key')||'',env.PECEL_DEMO_KEY))fail('Kunci demo tidak valid.',403);
- const name=(request.headers.get('X-Project-Name')||'').trim().toLowerCase();
- if(!/^[a-z0-9](?:[a-z0-9-]{0,56}[a-z0-9])?$/.test(name))fail('Nama project tidak valid.');
+ let name=(request.headers.get('X-Project-Name')||'').trim().toLowerCase();
+ if(!/^[a-z0-9](?:[a-z0-9-]{0,47}[a-z0-9])?$/.test(name))fail('Nama project tidak valid.');
  const mode=request.headers.get('X-Deploy-Mode');
  if(!['create','update','files','remove'].includes(mode))fail('Mode tidak valid.');
+ if(mode==='create')name=name.slice(0,40).replace(/-+$/,'')+'-pecel-'+bytesToHex(crypto.getRandomValues(new Uint8Array(4)));
  const key=await sign(env,name);
  if(mode!=='create'&&!await equal(request.headers.get('X-Project-Key')||'',key))fail('Project Key tidak valid.',403);
  if(Number(request.headers.get('Content-Length')||0)>MAX)fail('ZIP maksimal 5 MB.',413);
