@@ -6,6 +6,11 @@ const response = (data,status=200) => Response.json(data,{status,headers:{
  'Access-Control-Allow-Methods':'GET, PUT, OPTIONS',
  'Access-Control-Allow-Headers':'Content-Type, Authorization'
 }});
+async function publicKey(env,name){
+ const key=await crypto.subtle.importKey('raw',enc.encode(env.PROJECT_SIGNING_KEY),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+ const bytes=new Uint8Array(await crypto.subtle.sign('HMAC',key,enc.encode('pecel-public-write:'+name)));
+ return 'pk_'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+}
 async function adminKey(env,name){
  const key=await crypto.subtle.importKey('raw',enc.encode(env.PROJECT_SIGNING_KEY),{name:'HMAC',hash:'SHA-256'},false,['sign']);
  const bytes=new Uint8Array(await crypto.subtle.sign('HMAC',key,enc.encode('pecel-database:'+name)));
@@ -35,13 +40,16 @@ export async function database(request,env,url,sign){
    }
    const row=await env.DB.prepare('SELECT version FROM project_databases WHERE project=?').bind(name).first();
    if(!row)return Response.json({error:'Database belum aktif.'},{status:404});
-   return Response.json({url:url.origin+'/api/database/'+name+'/data',adminKey:await adminKey(env,name),version:row.version},{headers:{'Cache-Control':'no-store'}});
+   return Response.json({url:url.origin+'/api/database/'+name+'/data',apiKey:await publicKey(env,name),adminKey:await adminKey(env,name),version:row.version},{headers:{'Cache-Control':'no-store'}});
   }
   const row=await env.DB.prepare('SELECT data, version FROM project_databases WHERE project=?').bind(name).first();
   if(!row)return response({error:'Database belum aktif.'},404);
   if(request.method==='GET')return response({data:JSON.parse(row.data),version:row.version});
   if(request.method!=='PUT')return response({error:'Method tidak valid.'},405);
-  if(!await matches(request.headers.get('Authorization')||'','Bearer '+await adminKey(env,name)))return response({error:'Admin key tidak valid.'},403);
+  const authorization=request.headers.get('Authorization')||'';
+  const isAdmin=await matches(authorization,'Bearer '+await adminKey(env,name));
+  const isPublicWriter=await matches(request.headers.get('X-Pecel-Key')||'',await publicKey(env,name));
+  if(!isAdmin&&!isPublicWriter)return response({error:'API key tidak valid.'},403);
   if(Number(request.headers.get('Content-Length')||0)>65536)return response({error:'Data maksimal 64 KiB.'},413);
   const reader=request.body?.getReader();if(!reader)return response({error:'Body kosong.'},400);
   let size=0,parts=[];for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>65536){await reader.cancel();return response({error:'Data maksimal 64 KiB.'},413);}parts.push(value);}
