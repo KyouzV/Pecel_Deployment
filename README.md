@@ -214,39 +214,36 @@ panduan setup, deploy, dan pengujian dengan dua perangkat.
 **Penting:** GET bersifat publik. Jangan simpan data pribadi atau sensitif. Admin key memberi akses tulis ke seluruh dokumen project, bukan akun login pengguna. Untuk pengeditan banyak pengguna dengan izin terkontrol, diperlukan backend terautentikasi terpisah. Jangan masukkan secret asli ke prompt AI publik atau repository. Data yang berhasil masuk D1 tidak otomatis tampil di perangkat lain jika aplikasi tidak mengambil API.
 
 
-## PECEL Browser SDK (auto-discovery)
+## PECEL Browser SDK (automatic injection)
 
-SDK sekarang mendeteksi nama project dari hostname website PECEL Pages (`nama-project-pecel.pages.dev`) dan mengambil API URL serta Public API Key dari endpoint konfigurasi publik PECEL. Developer tidak perlu menyalin URL atau API Key, dan tidak perlu memasukkan Project ID.
+PECEL automatically inserts the SDK script into every HTML file in a website ZIP during create and update deployments. Website owners do not need to copy a script URL, add a script tag, or manually configure an API URL, Public API Key, or Project ID.
 
-Tambahkan SDK ke website yang akan di-deploy. Ganti domain script dengan domain Worker PECEL kamu (domain dashboard PECEL):
+The injected script is served from the PECEL Worker at `https://apps.pecel.workers.dev/pecel.js`. When the SDK is used, it detects the project name from the deployed `*.pages.dev` hostname and fetches the API URL and Public API Key from PECEL's public configuration endpoint. The database must first be enabled in **Projects → Database / API**.
 
-```html
-<script src="https://DOMAIN-WORKER-PECEL/pecel.js"></script>
-<script>
-  // Nama project diambil otomatis dari domain website *.pages.dev.
-  const db = Pecel.init();
+The SDK API is available as `window.Pecel` after the injected script loads:
 
-  async function loadData() {
-    const result = await db.get();
-    console.log(result.data, result.version);
-  }
+```javascript
+const db = Pecel.init();
+await db.ready();
 
-  loadData();
+const current = await db.get();
+console.log(current.data, current.version);
 
-  const stop = db.watch((result, error) => {
-    if (error) return console.error("PECEL sync error:", error);
-    console.log("Data terbaru:", result.data);
-  });
+const stop = db.watch((result, error) => {
+  if (error) return console.error("PECEL sync error:", error);
+  console.log("Data terbaru:", result.data);
+});
 
-  async function saveData(nextData) {
-    const latest = await db.get();
-    return db.save(nextData, latest.version);
-  }
-</script>
+async function saveData(nextData) {
+  const latest = await db.get();
+  return db.save(nextData, latest.version);
+}
 ```
 
-`Pecel.init()` tidak memerlukan argumen. SDK menggunakan hostname website untuk menemukan project dan mengambil konfigurasi dari PECEL. `db.get()`, `db.save(data, version)`, `db.watch(callback, interval?)`, dan `db.ready()` tersedia. Polling default 15 detik. HTTP 409 berarti versi data berubah; ambil data terbaru, gabungkan perubahan, lalu coba lagi. SDK tidak melakukan overwrite diam-diam.
+Available methods: `Pecel.init()`, `db.ready()`, `db.get()`, `db.save(data, version)`, and `db.watch(callback, interval?)`. Polling defaults to 15 seconds. HTTP 409 means the data version changed; fetch the latest data, merge changes, and retry. The SDK does not silently overwrite conflicts.
 
-**Batasan auto-discovery:** versi ini otomatis mendukung domain bawaan Cloudflare Pages (`*.pages.dev`). Custom domain belum dipetakan otomatis. Database harus sudah diaktifkan dari dashboard PECEL. Jika SDK memberi pesan database belum aktif, aktifkan dahulu di **Projects → Database / API**.
+**Important limitation:** automatic script injection removes the need to edit HTML just to load the SDK. It cannot infer an application's data model or automatically replace its existing `localStorage`, form handlers, or business logic. The application still needs to call the SDK methods where shared data should be read or saved. Arbitrary static websites cannot be made database-backed without integrating those data operations.
 
-**Batas keamanan:** endpoint konfigurasi hanya mengembalikan API URL dan Public API Key, tidak pernah mengembalikan Admin Key. Public API Key tetap merupakan kunci tulis publik: siapa pun dapat mengganti seluruh dokumen JSON project (maksimal 64 KiB). Jangan gunakan untuk data privat, password, nilai, atau informasi sensitif. Untuk hak akses per pengguna/kelas, perlu backend terautentikasi terpisah. Admin Key hanya untuk pengelola tepercaya dan tidak boleh dikirim ke browser.
+**Auto-discovery scope:** currently supports the default Cloudflare Pages hostname (`*.pages.dev`). Custom domains are not mapped automatically. If a project was deployed before automatic injection was added, upload and deploy its ZIP again to receive the injected script.
+
+**Security:** the config endpoint returns only the API URL and Public API Key, never the Admin Key. The Public API Key is a public write capability: anyone who obtains it can replace the entire project JSON document (maximum 64 KiB). Do not use this for private data, passwords, grades, or sensitive information. Use a separate authenticated backend for per-user or per-class permissions. The Admin Key is for trusted administrators only and must never be sent to a public browser.
