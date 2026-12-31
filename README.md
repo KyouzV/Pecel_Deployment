@@ -1,40 +1,38 @@
-# Pecel Deployment
+# PECEL Deployment
 
-Pecel adalah dashboard untuk menerbitkan website statis ke Cloudflare Pages melalui Cloudflare Workers. Cocok untuk demo tugas, presentasi, dan proyek HTML sederhana. Pengguna tidak perlu login ke akun Cloudflare pemilik dashboard.
+PECEL adalah dashboard untuk menerbitkan website statis ke **Cloudflare Pages** melalui Cloudflare Worker. PECEL juga menyediakan database JSON bersama per project dan Browser SDK agar website yang sudah di-deploy dapat membaca, menyimpan, serta menyinkronkan data.
 
-## Fitur
+> **Catatan penting:** PECEL meng-host website statis. Kode HTML, CSS, dan JavaScript berjalan di browser pengunjung. Untuk data privat, login pengguna, dan hak akses yang terkontrol, aplikasi tetap membutuhkan backend dengan autentikasi sendiri.
 
-- Membuat project Pages baru dari ZIP melalui browser.
-- Memperbarui project yang sudah ada dengan Project Key yang sesuai.
-- Demo Key untuk membatasi akses ke fitur deploy.
-- Validasi nama project, ukuran, jenis file, dan struktur ZIP.
-- URL utama project (`https://nama-project.pages.dev`) tetap sama saat update.
-- Project Key dapat disalin dari hasil deploy.
+## Daftar isi
 
-## Cara menggunakan
+- [Fitur utama](#fitur-utama)
+- [Deploy website](#deploy-website)
+- [Database PECEL](#database-pecel)
+- [Integrasi Browser SDK](#integrasi-browser-sdk)
+- [API database langsung](#api-database-langsung)
+- [Keamanan dan batasan](#keamanan-dan-batasan)
+- [Setup pengelola PECEL](#setup-pengelola-pecel)
+- [Troubleshooting](#troubleshooting)
 
-### Membuat project
-1. Siapkan ZIP dengan `index.html` di root.
-2. Pilih **Buat project baru**, masukkan nama yang belum dipakai.
-3. Masukkan Demo Key, pilih ZIP, lalu deploy.
-4. Simpan Project Key yang ditampilkan. Buka URL hasil deploy.
+## Fitur utama
 
-### Update project
-1. Pilih **Update project** dan masukkan nama project yang sama.
-2. Masukkan Project Key yang diperoleh saat membuat project dan Demo Key.
-3. Upload ZIP versi baru. Isi ZIP menjadi versi website yang baru, bukan tambahan ke versi lama.
-4. Deploy lalu refresh URL utama.
+- Membuat project Cloudflare Pages baru dengan mengunggah ZIP.
+- Memperbarui website yang sudah ada menggunakan Project Key.
+- Menggunakan Demo Key untuk membatasi akses ke fitur deploy.
+- Menyediakan satu dokumen JSON persisten untuk setiap project.
+- Menyediakan API dan Browser SDK untuk integrasi database.
+- Menyinkronkan perubahan data melalui polling berkala.
 
-## Aturan penggunaan
+## Deploy website
 
-- Nama project memakai huruf kecil, angka, dan tanda hubung; panjang maksimal 58 karakter, tidak diawali atau diakhiri tanda hubung.
-- Nama yang sudah dipakai tidak bisa dibuat ulang lewat mode create. Gunakan mode update hanya jika memiliki Project Key.
-- ZIP maksimal 5 MB, maksimal 200 entri, total ekstraksi maksimal 10 MB, dan tiap file maksimal 5 MB.
-- `index.html` wajib berada di root ZIP, bukan di dalam folder pembungkus.
-- Format yang diterima: html, css, js, png, jpg, jpeg, gif, svg, webp, ico, woff, woff2, txt, json.
-- Tidak mendukung PHP, backend, database, atau konfigurasi Pages dalam ZIP. File JavaScript hanya berjalan sebagai kode sisi klien.
-- Website hasil deploy bersifat publik. Jangan sertakan password, token, atau data pribadi di file website.
-- Demo Key dan Project Key tidak boleh dibagikan sembarangan. Project Key diperlukan untuk update, bukan untuk mengunjungi website.
+### Membuat project baru
+
+1. Siapkan file ZIP website. Pastikan `index.html` berada langsung di root ZIP.
+2. Buka dashboard PECEL dan pilih **Buat project baru**.
+3. Masukkan nama project, Demo Key, lalu pilih ZIP.
+4. Jalankan deploy.
+5. Simpan **Project Key** yang ditampilkan dan buka URL website.
 
 Contoh struktur ZIP:
 
@@ -45,208 +43,347 @@ website.zip
 └── script.js
 ```
 
-## Fungsi kunci
+### Memperbarui website
 
-| Kunci | Fungsi |
-| --- | --- |
-| Demo Key | Mengizinkan penggunaan endpoint deploy Pecel. |
-| Project Key | Memvalidasi hak update untuk nama project tertentu. |
-| Project Signing Key | Secret backend untuk menghasilkan Project Key; jangan dibagikan. |
-| Cloudflare API Token | Kredensial backend untuk mengakses Pages. |
+1. Pilih **Update project**.
+2. Masukkan nama project yang sama dan Project Key milik project tersebut.
+3. Masukkan Demo Key dan unggah ZIP versi terbaru.
+4. Jalankan deploy, lalu buka kembali URL website.
 
-Project Key dibuat berdasarkan nama project dan signing key. Jika signing key diganti, Project Key lama tidak berlaku. Belum ada fitur pemulihan key otomatis.
+ZIP baru menggantikan isi website sebelumnya; file di dalamnya bukan tambahan otomatis ke versi lama. URL project tetap sama.
 
-## Kelebihan
+### Aturan ZIP dan nama project
 
-- Deploy lewat browser tanpa instalasi lokal bagi peserta.
-- URL project tetap saat diperbarui.
-- Satu akun Cloudflare dapat dipakai untuk beberapa project demo.
-- Tidak perlu memberikan API Token Cloudflare kepada peserta.
-- Cocok untuk website statis dan presentasi singkat.
+- Nama project menggunakan huruf kecil, angka, dan tanda hubung; maksimal 58 karakter.
+- Nama project tidak boleh diawali atau diakhiri tanda hubung.
+- ZIP maksimal 5 MB, maksimal 200 entri, total hasil ekstraksi maksimal 10 MB, dan setiap file maksimal 5 MB.
+- `index.html` wajib berada di root ZIP.
+- Format file yang diterima: html, css, js, png, jpg, jpeg, gif, svg, webp, ico, woff, woff2, txt, dan json.
+- PHP, backend, database, dan konfigurasi Pages di dalam ZIP tidak dijalankan.
+- Website hasil deploy bersifat publik. Jangan memasukkan password, token, atau data rahasia ke dalam file website.
 
-## Kekurangan dan batasan
+## Database PECEL
 
-- Hanya website statis; belum mendukung backend atau upload HTML langsung.
-- Demo Key bersama bukan sistem akun pengguna. Peserta yang memiliki key dapat membuat project baru.
-- Semua project memakai akun Cloudflare yang sama dan berbagi kuota.
-- Belum ada riwayat versi, rollback, editor kode, atau pemulihan Project Key otomatis.
-- Jika pembuatan project berhasil tetapi upload gagal, project kosong dapat tertinggal. Periksa dashboard Cloudflare sebelum menghapusnya secara manual.
-- Batas dan kuota Cloudflare Workers serta Pages tetap berlaku. Untuk penggunaan publik, tambahkan autentikasi, pembatasan penggunaan, dan pemantauan.
+Database PECEL adalah **satu dokumen JSON bersama untuk setiap project**. Semua pengunjung yang menggunakan integrasi project yang sama membaca dokumen yang sama.
 
-## Setup pengelola
+Database harus diaktifkan oleh pemilik project terlebih dahulu:
 
-Node.js 22+ untuk pengembangan. Jalankan `npm install`, `npx wrangler login`, lalu `npm run deploy`. Alternatif: hubungkan repo ke Workers Builds dengan build `npm install` dan deploy `npx wrangler deploy`.
+1. Buka **Projects → menu roda gigi → Database / API**.
+2. Masukkan Demo Key dan Project Key jika diminta.
+3. Pilih **Enable / Get API**.
+4. Simpan URL API dan Database Admin Key yang ditampilkan.
 
-Di **Workers & Pages → Worker → Settings → Variables and Secrets**:
+Pengaktifan database tidak otomatis mengubah website. Kode website harus diintegrasikan menggunakan Browser SDK atau API.
 
-- `CLOUDFLARE_ACCOUNT_ID`: ID akun Cloudflare, variabel biasa; juga tercantum di `wrangler.jsonc`.
-- `CLOUDFLARE_API_TOKEN`: secret token dengan izin Account → Cloudflare Pages → Edit untuk akun terkait.
-- `PECEL_DEMO_KEY`: secret acak untuk peserta demo.
-- `PROJECT_SIGNING_KEY`: secret acak panjang dan berbeda dari Demo Key.
+### Cara kerja data
 
-Jangan commit secret ke GitHub. Untuk pengembangan lokal, buat `.dev.vars` yang diabaikan Git, isi variabel di atas, lalu jalankan `npm run dev`. Gunakan HTTPS untuk demo online.
+- GET mengambil dokumen dan nomor versinya.
+- PUT menyimpan dokumen JSON baru dengan menyertakan nomor versi terakhir.
+- Jika versi sudah berubah sejak data dibaca, API mengembalikan HTTP `409`. Aplikasi perlu mengambil data terbaru dan menyelesaikan konflik sebelum mencoba menyimpan lagi.
+- Sinkronisasi SDK dilakukan dengan polling. Interval default adalah 15 detik; ini bukan koneksi WebSocket.
 
-## Status
+Contoh respons awal:
 
-Versi 0.2. Pengujian manual telah berhasil untuk upload ZIP, update dengan key benar, dan penolakan key yang salah.
-
-## Database bersama (opsional)
-
-Fitur ini menyediakan satu dokumen JSON per project, bukan database SQL bebas. GET publik, PUT dapat menggunakan Public API Key (untuk aplikasi/demo data bersama) atau Database Admin Key (rahasia pengelola). Batas body 64 KiB. Siapa pun yang memiliki Public API Key dapat mengganti seluruh dokumen project; jangan gunakan untuk data pribadi, nilai, password, atau data kelas privat. Belum ada akun siswa, izin per kelas, atau realtime WebSocket. SDK mendukung polling setiap 15 detik.
-
-### Setup sekali oleh pemilik PECEL
-1. Di Cloudflare, buka **Storage & Databases → D1 SQL Database**, buat database (misalnya `pecel-db`).
-2. Jalankan isi `schema.sql` di console database D1.
-3. Tambahkan binding D1 bernama `DB` ke Worker PECEL. Jika deploy lewat Workers Builds/Wrangler, tambahkan ke `wrangler.jsonc` agar binding tidak hilang saat deploy berikutnya (gunakan ID database yang sebenarnya):
 ```json
-"d1_databases": [
-  { "binding": "DB", "database_name": "pecel-db", "database_id": "ID_DATABASE_ANDA" }
-]
+{
+  "data": {},
+  "version": 0
+}
 ```
-Letakkan properti ini di root konfigurasi JSONC, dengan koma yang benar. Deploy ulang Worker. Jangan memasukkan secret ke repo. Pastikan secret lama tetap tersedia.
 
-### Mengaktifkan project
-Di Projects → menu roda gigi → Database / API, masukkan Demo Key dan Project Key, lalu Enable / Get API. Simpan URL dan Database Admin Key. Project lama juga bisa diaktifkan jika key masih dimiliki. Pengaktifan ulang tidak menghapus data. Menghapus project melalui PECEL juga menghapus dokumen database.
+## Integrasi Browser SDK
 
-### Integrasi Classroom
-URL yang ditampilkan adalah endpoint data, misalnya `https://<worker>/api/database/classroom-pecel/data`.
-- GET mengembalikan `{"data":{},"version":0}` pada awalnya.
-- PUT JSON `{"data":{"classes":[]},"version":0}` dengan header `X-Pecel-Key: <Public API Key>` atau `Authorization: Bearer <Database Admin Key>`, serta `Content-Type: application/json`.
-- Gunakan version dari GET terbaru. Jika 409, data sudah berubah; ambil ulang dan gabungkan perubahan sebelum menyimpan.
-- Poll GET setiap 15 detik untuk memperbarui tampilan. Simpan struktur kelas/matkul di dalam data.
-- Public API Key memang dapat dipasang di browser, tetapi siapa pun yang melihatnya dapat menulis ulang seluruh dokumen JSON project. Admin Key hanya untuk admin tepercaya; jangan tanam di HTML/JS publik atau bagikan ke semua siswa. Untuk aplikasi dengan akun dan izin per kelas, perlu backend autentikasi tambahan. API ini adalah demo data publik, bukan sistem Classroom privat siap pakai.
-- Setelah mengubah kode Classroom, ZIP ulang dan gunakan Update website. Perubahan data berikutnya tidak memerlukan deploy ulang.
+Browser SDK memungkinkan developer memasang integrasi PECEL ke website tanpa menyalin source code SDK ke project mereka dan tanpa mengisi URL API atau Public API Key secara manual pada penggunaan standar.
 
-Fitur membutuhkan D1 yang sudah dikonfigurasi. Kuota dan biaya mengikuti paket Cloudflare. Uji dengan dua browser sebelum dipakai.
-
-
----
-
-## Universal integration guide / Panduan integrasi universal
-
-[English](#english) | [Bahasa Indonesia](#bahasa-indonesia)
-
-### English
-
-PECEL provides a shared persistent JSON database per project. All visitors to the same integrated website can read the same data. Synchronization is near real-time through polling (recommended: every 15 seconds), not WebSockets. Deploying a ZIP alone does not connect its code to the database.
-
-1. Create a project in PECEL and save its Project Key.
-2. Open **Projects → Database / API**, enter the required keys, and enable the database.
-3. Copy the full API URL and Database Admin Key. Keep the key private.
-4. Give the following prompt and your source code to your coding assistant. Replace the placeholders locally; do not commit the admin key or put it in public frontend code.
-5. Deploy the integrated ZIP. Configure the server-side write service separately if needed; PECEL ZIP hosting is static only. Test in two browsers or devices.
-
-#### Universal AI prompt (English)
+**URL SDK resmi:**
 
 ```text
-Integrate my existing web application with PECEL Database API.
-API URL: [FULL_DATA_ENDPOINT]
-Project name: [PROJECT_NAME]
-Database Admin Key: [ADMIN_KEY_CONFIGURED_AS_SERVER_SECRET]
-
-GET the full API URL to receive {"data": {}, "version": 0}.
-PUT to the same URL with Content-Type: application/json and
-Authorization: Bearer <Database Admin Key>.
-Send {"data": <JSON object>, "version": <latest version>}.
-A successful PUT returns {"ok": true, "version": <new version>}.
-The maximum request body is 64 KiB.
-
-Load shared data on startup; save create, update and delete operations to
-PECEL instead of localStorage. Poll GET every 15 seconds and update the UI
-without a full page reload. Do not overwrite existing data with defaults.
-Handle network errors and HTTP 409 by fetching the latest data and
-resolving conflicts before retrying; never silently overwrite changes.
-Preserve the existing UI and functionality. Do not invent endpoints.
-
-Keep the admin key in a server-side environment secret, never in public
-HTML/JS, browser storage or a public repository. Use a trusted backend
-or serverless write service with authentication and authorization for
-writes. If the hosting is static only, explain the required separate
-backend and deployment steps; do not pretend frontend secrets are private.
-Do not require visitors to enter the API URL or admin key. Provide setup
-and deployment instructions and a two-device test.
+https://apps.pecel.workers.dev/pecel.js
 ```
 
-**Important:** GET is public. Do not store private or sensitive information. The admin key permits writes to the whole project document; it is not a user login. A separate authenticated backend is required for controlled multi-user editing. Never paste a real secret into a public AI prompt or repository. A successful write in D1 does not automatically update the UI on other devices unless their app fetches the API.
+### 1. Tambahkan SDK
 
-### Bahasa Indonesia
+Letakkan tag script berikut pada HTML website, biasanya sebelum script aplikasi:
 
-PECEL menyediakan satu database JSON persisten bersama untuk setiap project. Semua pengunjung website yang sudah terintegrasi dapat membaca data yang sama. Sinkronisasi mendekati real-time melalui polling (disarankan setiap 15 detik), bukan WebSocket. Upload ZIP saja tidak otomatis menghubungkan kode aplikasi ke database.
-
-1. Buat project di PECEL dan simpan Project Key.
-2. Buka **Projects → Database / API**, masukkan key yang diminta, lalu aktifkan database.
-3. Salin URL API lengkap dan Database Admin Key. Rahasiakan key.
-4. Berikan prompt berikut beserta source code ke AI coding. Ganti placeholder secara lokal; jangan commit admin key atau menaruhnya di frontend publik.
-5. Deploy ZIP yang sudah terintegrasi. Konfigurasikan layanan backend penulisan secara terpisah bila diperlukan; hosting ZIP PECEL hanya statis. Uji dengan dua browser atau perangkat.
-
-#### Prompt universal AI (Bahasa Indonesia)
-
-```text
-Hubungkan aplikasi web saya yang sudah ada ke PECEL Database API.
-API URL: [URL_ENDPOINT_DATA_LENGKAP]
-Project name: [NAMA_PROJECT]
-Database Admin Key: [ADMIN_KEY_DI_SECRET_SERVER]
-
-GET URL API lengkap untuk menerima {"data": {}, "version": 0}.
-PUT ke URL yang sama dengan Content-Type: application/json dan
-Authorization: Bearer <Database Admin Key>.
-Kirim {"data": <objek JSON>, "version": <versi terbaru>}.
-PUT berhasil mengembalikan {"ok": true, "version": <versi baru>}.
-Ukuran maksimal request body adalah 64 KiB.
-
-Muat data bersama saat aplikasi dibuka. Simpan operasi tambah, ubah,
-dan hapus ke PECEL, bukan localStorage. Poll GET setiap 15 detik dan
-perbarui tampilan tanpa reload halaman. Jangan timpa data lama dengan
-nilai default. Tangani kegagalan jaringan dan HTTP 409 dengan mengambil
-data terbaru dan menyelesaikan konflik sebelum mencoba lagi; jangan
-menimpa perubahan pengguna lain secara diam-diam. Pertahankan UI dan
-fitur yang ada. Jangan mengarang endpoint.
-
-Simpan admin key sebagai secret environment di server, bukan di HTML/JS
-publik, penyimpanan browser, atau repository publik. Gunakan backend
-atau layanan serverless tepercaya dengan autentikasi dan otorisasi untuk
-penulisan. Jika hosting hanya statis, jelaskan kebutuhan backend terpisah
-dan langkah deploy; jangan menganggap secret frontend itu rahasia.
-Pengunjung tidak perlu memasukkan URL API atau admin key. Berikan
-panduan setup, deploy, dan pengujian dengan dua perangkat.
+```html
+<script src="https://apps.pecel.workers.dev/pecel.js"></script>
 ```
 
-**Penting:** GET bersifat publik. Jangan simpan data pribadi atau sensitif. Admin key memberi akses tulis ke seluruh dokumen project, bukan akun login pengguna. Untuk pengeditan banyak pengguna dengan izin terkontrol, diperlukan backend terautentikasi terpisah. Jangan masukkan secret asli ke prompt AI publik atau repository. Data yang berhasil masuk D1 tidak otomatis tampil di perangkat lain jika aplikasi tidak mengambil API.
+Pengunjung website akan memuat SDK langsung dari Worker PECEL. Developer tidak perlu mengunduh atau menyalin file `pecel.js` ke repository aplikasinya.
 
+### 2. Inisialisasi dan baca data
 
-## PECEL Browser SDK (auto-discovery)
-
-SDK sekarang mendeteksi nama project dari hostname website PECEL Pages (`nama-project-pecel.pages.dev`) dan mengambil API URL serta Public API Key dari endpoint konfigurasi publik PECEL. Developer tidak perlu menyalin URL atau API Key, dan tidak perlu memasukkan Project ID.
-
-Tambahkan SDK ke website yang akan di-deploy. Gunakan alamat Worker PECEL berikut:
+Untuk website yang memakai domain bawaan Cloudflare Pages, panggil `Pecel.init()` tanpa argumen:
 
 ```html
 <script src="https://apps.pecel.workers.dev/pecel.js"></script>
 <script>
-  // Nama project diambil otomatis dari domain website *.pages.dev.
   const db = Pecel.init();
 
   async function loadData() {
-    const result = await db.get();
-    console.log(result.data, result.version);
+    try {
+      await db.ready();
+      const result = await db.get();
+
+      console.log("Data:", result.data);
+      console.log("Versi:", result.version);
+    } catch (error) {
+      console.error("Gagal menghubungkan PECEL:", error);
+    }
   }
 
   loadData();
-
-  const stop = db.watch((result, error) => {
-    if (error) return console.error("PECEL sync error:", error);
-    console.log("Data terbaru:", result.data);
-  });
-
-  async function saveData(nextData) {
-    const latest = await db.get();
-    return db.save(nextData, latest.version);
-  }
 </script>
 ```
 
-`Pecel.init()` tidak memerlukan argumen. SDK selalu mengambil konfigurasi melalui Worker PECEL di `https://apps.pecel.workers.dev`, sedangkan nama project tetap dideteksi dari hostname website. `db.get()`, `db.save(data, version)`, `db.watch(callback, interval?)`, dan `db.ready()` tersedia. Polling default 15 detik. HTTP 409 berarti versi data berubah; ambil data terbaru, gabungkan perubahan, lalu coba lagi. SDK tidak melakukan overwrite diam-diam.
+### 3. Simpan data
 
-**Batasan auto-discovery:** versi ini otomatis mendukung domain bawaan Cloudflare Pages (`*.pages.dev`). Custom domain belum dipetakan otomatis. Database harus sudah diaktifkan dari dashboard PECEL. Jika SDK memberi pesan database belum aktif, aktifkan dahulu di **Projects → Database / API**.
+Panggil `get()` untuk memperoleh versi terbaru, lalu kirim dokumen dan versi tersebut ke `save()`:
 
-**Batas keamanan:** endpoint konfigurasi hanya mengembalikan API URL dan Public API Key, tidak pernah mengembalikan Admin Key. Public API Key tetap merupakan kunci tulis publik: siapa pun dapat mengganti seluruh dokumen JSON project (maksimal 64 KiB). Jangan gunakan untuk data privat, password, nilai, atau informasi sensitif. Untuk hak akses per pengguna/kelas, perlu backend terautentikasi terpisah. Admin Key hanya untuk pengelola tepercaya dan tidak boleh dikirim ke browser.
+```js
+async function saveData(nextData) {
+  try {
+    const latest = await db.get();
+    const result = await db.save(nextData, latest.version);
+    console.log("Data tersimpan. Versi baru:", result.version);
+    return result;
+  } catch (error) {
+    if (error.status === 409) {
+      console.error("Data berubah. Ambil data terbaru sebelum menyimpan ulang.");
+    }
+    throw error;
+  }
+}
+
+// Contoh:
+saveData({
+  announcements: [],
+  tasks: []
+});
+```
+
+Selalu gunakan versi terbaru. Jangan menyimpan dengan versi lama setelah menerima HTTP 409 karena perubahan pengguna lain mungkin akan tertimpa.
+
+### 4. Dengarkan perubahan data
+
+`watch()` langsung melakukan pembacaan pertama, lalu memeriksa perubahan secara berkala. Fungsi ini mengembalikan fungsi untuk menghentikan polling:
+
+```js
+const stopWatching = db.watch((result, error) => {
+  if (error) {
+    console.error("Gagal mengambil data PECEL:", error);
+    return;
+  }
+
+  console.log("Data terbaru:", result.data);
+});
+
+// Saat tidak diperlukan lagi:
+stopWatching();
+```
+
+### Referensi Browser SDK
+
+| Method | Kegunaan |
+| --- | --- |
+| `Pecel.init()` | Membuat koneksi SDK dan memulai auto-discovery. |
+| `Pecel.init({ url, apiKey })` | Mengatur endpoint data dan Public API Key secara manual. |
+| `db.ready()` | Menunggu konfigurasi siap; resolve menjadi `true`. |
+| `db.get()` | Mengambil data dan versinya. |
+| `db.save(data, version)` | Menyimpan objek JSON dengan versi terakhir. |
+| `db.watch(callback, interval?)` | Memantau data dengan polling; mengembalikan fungsi stop. |
+
+Interval polling default adalah 15.000 ms. Interval minimum yang diterima SDK adalah 5.000 ms. Callback `watch` menerima `(result, error)); saat berhasil, `error` kosong, dan saat gagal, `result` bernilai `null`.
+
+### Cara auto-discovery bekerja
+
+1. SDK membaca hostname website yang sedang dibuka.
+2. SDK mengambil nama project dari domain `NAMA-PROJECT.pages.dev`.
+3. SDK meminta konfigurasi ke Worker PECEL di `https://apps.pecel.workers.dev`.
+4. Worker mengembalikan endpoint database dan Public API Key untuk project tersebut.
+5. SDK menggunakan konfigurasi itu untuk membaca dan menyimpan data.
+
+Developer tidak perlu memasukkan Project ID, URL API, atau Public API Key ketika auto-discovery berjalan normal.
+
+**Batasan domain:** auto-discovery saat ini mendukung domain bawaan Cloudflare Pages (`*.pages.dev`). Custom domain belum dapat dipetakan otomatis. Untuk custom domain, gunakan konfigurasi manual:
+
+```js
+const db = Pecel.init({
+  url: "https://apps.pecel.workers.dev/api/database/NAMA_PROJECT/data",
+  apiKey: "PUBLIC_API_KEY_PROJECT"
+});
+```
+
+Ganti nilai contoh dengan URL data dan Public API Key yang ditampilkan dashboard PECEL. Public API Key boleh digunakan di browser, tetapi siapa pun yang mendapatkannya dapat menulis ulang seluruh dokumen JSON project.
+
+## API database langsung
+
+Aplikasi juga dapat berkomunikasi dengan endpoint database tanpa Browser SDK.
+
+Endpoint data berbentuk:
+
+```text
+https://apps.pecel.workers.dev/api/database/NAMA_PROJECT/data
+```
+
+### Membaca data
+
+Kirim GET ke endpoint data. Respons berisi `data` dan `version`.
+
+### Menyimpan data
+
+Kirim PUT ke endpoint yang sama dengan header berikut:
+
+```http
+Content-Type: application/json
+X-Pecel-Key: PUBLIC_API_KEY
+```
+
+Atau, dari backend tepercaya saja, gunakan:
+
+```http
+Content-Type: application/json
+Authorization: Bearer DATABASE_ADMIN_KEY
+```
+
+Body request:
+
+```json
+{
+  "data": {
+    "announcements": []
+  },
+  "version": 0
+}
+```
+
+Gunakan versi dari GET terbaru. Jika API mengembalikan HTTP 409, ambil data terbaru, gabungkan perubahan yang diperlukan, lalu kirim ulang dengan versi terbaru. Batas ukuran request body adalah 64 KiB.
+
+### Mengintegrasikan aplikasi yang sudah ada dengan AI coding
+
+Developer dapat memberikan source code aplikasi dan instruksi berikut ke AI coding. Jangan menempelkan Admin Key asli ke layanan AI publik atau repository.
+
+```text
+Integrasikan aplikasi web saya dengan PECEL Database API.
+
+API URL: [URL_ENDPOINT_DATA_LENGKAP]
+Project name: [NAMA_PROJECT]
+
+Gunakan API untuk memuat data bersama saat aplikasi dibuka dan
+menyimpan operasi tambah, ubah, serta hapus. Gunakan GET untuk
+membaca { "data": {}, "version": 0 } dan PUT untuk menyimpan
+{ "data": <objek JSON>, "version": <versi terbaru> }.
+
+Untuk penulisan dari browser, gunakan Public API Key melalui header
+X-Pecel-Key. Sadari bahwa key tersebut bersifat publik dan memberi
+akses untuk mengganti seluruh dokumen project. Jangan menaruh
+Database Admin Key di frontend.
+
+Poll GET setiap 15 detik dan perbarui UI tanpa reload halaman.
+Jangan menimpa data lama dengan nilai default. Tangani HTTP 409
+dengan mengambil data terbaru dan menyelesaikan konflik sebelum
+mencoba menyimpan lagi.
+
+Pertahankan UI dan fitur aplikasi yang sudah ada. Jangan mengarang
+endpoint. Jika aplikasi membutuhkan data privat, akun pengguna,
+atau hak akses berbeda, jelaskan kebutuhan backend terautentikasi
+terpisah. Berikan instruksi pemasangan dan pengujian di dua perangkat.
+```
+
+## Keamanan dan batasan
+
+- GET database bersifat publik.
+- Public API Key memang dirancang untuk dipakai oleh SDK di browser. Namun, siapa pun yang memilikinya dapat mengganti seluruh dokumen JSON project.
+- Database Admin Key adalah rahasia pengelola. Jangan pernah menaruhnya di HTML, JavaScript publik, localStorage, atau repository.
+- Untuk data privat, login pengguna, izin per pengguna/kelas, atau penulisan yang terkontrol, gunakan backend terautentikasi terpisah.
+- Database menyimpan satu dokumen JSON per project, bukan database SQL bebas.
+- Ukuran request body maksimal 64 KiB.
+- Sinkronisasi SDK menggunakan polling, bukan WebSocket.
+- Menghapus project melalui PECEL juga menghapus dokumen database project tersebut.
+- Uji integrasi menggunakan setidaknya dua browser atau perangkat sebelum digunakan.
+
+## Setup pengelola PECEL
+
+Bagian ini ditujukan untuk pemilik/developer yang mengelola Worker PECEL, bukan pengguna yang hanya ingin memasang SDK.
+
+### Kebutuhan
+
+- Node.js 22 atau lebih baru.
+- Akun Cloudflare dengan akses ke Workers dan Pages.
+- Cloudflare API Token dengan izin yang diperlukan.
+
+### Deploy Worker
+
+```bash
+npm install
+npx wrangler login
+npm run deploy
+```
+
+Alternatifnya, hubungkan repository ke Workers Builds. Gunakan perintah build `npm install` dan deploy `npx wrangler deploy`.
+
+### Environment variables dan secrets
+
+Atur melalui **Workers & Pages → Worker → Settings → Variables and Secrets**:
+
+| Nama | Jenis | Keterangan |
+| --- | --- | --- |
+| `CLOUDFLARE_ACCOUNT_ID` | Variable | ID akun Cloudflare. |
+| `CLOUDFLARE_API_TOKEN` | Secret | Token dengan izin Account → Cloudflare Pages → Edit. |
+| `PECEL_DEMO_KEY` | Secret | Key yang diberikan kepada pengguna dashboard. |
+| `PROJECT_SIGNING_KEY` | Secret | Kunci rahasia untuk menghasilkan Project Key. |
+
+Jangan commit secret ke GitHub. Untuk pengembangan lokal, buat file `.dev.vars` yang diabaikan Git dan isi variable di atas, lalu jalankan:
+
+```bash
+npm run dev
+```
+
+### Mengaktifkan D1 untuk database
+
+1. Di Cloudflare, buka **Storage & Databases → D1 SQL Database**.
+2. Buat database, misalnya `pecel-db`.
+3. Jalankan isi file `schema.sql` di console D1.
+4. Tambahkan binding D1 bernama `DB` ke Worker PECEL. Masukkan konfigurasi berikut ke root `wrangler.jsonc`, gunakan ID database sebenarnya, dan pastikan koma JSONC benar:
+
+```jsonc
+"d1_databases": [
+  {
+    "binding": "DB",
+    "database_name": "pecel-db",
+    "database_id": "ID_DATABASE_ANDA"
+  }
+]
+```
+
+5. Deploy ulang Worker dan pastikan secret yang sudah ada tetap tersimpan.
+
+## Troubleshooting
+
+| Masalah | Yang perlu diperiksa |
+| --- | --- |
+| SDK tidak bisa menemukan project | Pastikan website menggunakan domain `*.pages.dev` dan nama project valid. |
+| Database belum aktif | Aktifkan database melalui **Projects → Database / API** di dashboard PECEL. |
+| Auto-discovery gagal di custom domain | Gunakan `Pecel.init({ url, apiKey })` dengan endpoint dan Public API Key yang benar. |
+| HTTP 409 saat menyimpan | Ambil data dan versi terbaru, gabungkan perubahan, lalu coba lagi. |
+| Data tidak langsung berubah di perangkat lain | Pastikan `watch()` berjalan atau aplikasi melakukan GET berkala. Polling default SDK adalah 15 detik. |
+| Website tidak memuat SDK | Pastikan Worker PECEL sudah di-deploy dan URL script benar. |
+
+## Kunci dan tanggung jawab
+
+| Kunci | Fungsi |
+| --- | --- |
+| Demo Key | Mengizinkan penggunaan fitur deploy PECEL. |
+| Project Key | Membuktikan hak untuk memperbarui project tertentu. |
+| Project Signing Key | Secret backend untuk menghasilkan Project Key. |
+| Public API Key | Mengizinkan akses tulis publik ke dokumen JSON project melalui API/SDK. |
+| Database Admin Key | Kunci rahasia untuk akses admin ke database. |
+| Cloudflare API Token | Kredensial backend untuk mengelola Cloudflare Pages. |
+
+Project Key dibuat berdasarkan nama project dan Project Signing Key. Jika signing key diganti, Project Key lama tidak berlaku. Belum ada fitur pemulihan Project Key otomatis.
+
+## Status dan batasan produk
+
+PECEL cocok untuk website statis, demo, tugas, dan aplikasi sederhana yang menggunakan data bersama dan tidak sensitif. Semua project menggunakan akun Cloudflare pengelola dan berbagi kuota sesuai batas layanan Cloudflare.
+
+Belum tersedia akun pengguna bawaan, izin data per pengguna/kelas, WebSocket realtime, riwayat versi, rollback, editor kode, dan pemulihan Project Key otomatis. Jika pembuatan project berhasil tetapi upload gagal, project kosong mungkin tertinggal; periksa dashboard Cloudflare sebelum menghapusnya secara manual.
