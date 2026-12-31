@@ -1,83 +1,47 @@
 <!doctype html>
-<html lang="id">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pecel Deployment</title>
-  <link rel="stylesheet" href="/style.css">
-  <script src="/app.js" defer></script>
-</head>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#212121"><title>PECEL | Deployment Console</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
 <body>
-  <aside class="sidebar">
-    <div class="brand"><svg class="logo" viewBox="0 0 40 40" aria-label="Logo Pecel" role="img"><rect width="40" height="40" rx="10" fill="currentColor"/><path d="M11 29V11h11c5 0 8 3 8 8s-3 8-8 8h-5v2zm6-8h5c2 0 3-1 3-3s-1-3-3-3h-5z" fill="var(--logo-ink)"/></svg><strong>PECEL</strong></div>
-    <nav aria-label="Navigasi utama">
-      <button type="button" class="nav active" data-page="dashboard">Dashboard</button>
-      <button type="button" class="nav" data-page="projects">Projects</button>
-    </nav>
-    <a class="repo-link" href="https://github.com/KyouzV/Pecel_Deployment" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.1c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.73 1.16 1.73 1.16 1 .1 2.13.72 3.26-.43.1-.73.39-1.23.71-1.51-2.49-.28-5.11-1.25-5.11-5.54 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.55.23 2.7.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.3-2.63 5.25-5.13 5.53.4.35.76 1.03.76 2.08v3.46c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8z"/></svg><span>GitHub Repository</span><span class="external">↗</span></a>
-  </aside>
-  <main>
-    <section id="dashboard" class="page">
-      <header class="hero">
-        <p class="eyebrow">DASHBOARD / DEPLOY</p>
-        <h1>Deploy a website</h1>
-        <p class="subtitle">Upload file ZIP dan publikasikan website statis dalam beberapa langkah.</p>
-      </header>
-      <div class="deploy-layout">
-      <div class="panel">
-        <h2>Create project</h2>
-        <p>Siapkan file ZIP website dan masukkan kunci demo.</p>
-        <form id="create-form">
-          <label>Nama project
-            <input id="name" placeholder="contoh-website" required maxlength="58" pattern="[a-z0-9]([a-z0-9-]{0,56}[a-z0-9])?">
-          </label>
-          <label>File ZIP (maks. 5 MB)
-            <input type="file" id="zip" accept=".zip,application/zip" required>
-          </label>
-          <label>Kunci demo
-            <input type="password" id="key" required autocomplete="off">
-          </label>
-          <button type="submit">Deploy website</button>
-        </form>
-        <p id="create-status" role="status"></p>
-      </div>
-      <section class="use-cases"><h2>Supported websites</h2><p>Portofolio, tugas kuliah, landing page, dan demo HTML, CSS, serta JavaScript.</p><p>Website yang membutuhkan server backend sendiri tidak didukung.</p></section>
-      </div>
-    </section>
-    <section id="projects" class="page" hidden>
-      <h1>Projects</h1>
-      <p>Daftar website yang dibuat dari browser ini.</p>
-      <div id="project-list" class="project-list"></div>
-      <p id="empty" hidden>Belum ada project. Buat website lewat Dashboard.</p>
-      <div id="manage" class="panel" hidden>
-        <h2 id="manage-title">Kelola project</h2>
-        <p>Masukkan Project Key untuk mengupdate website.</p>
-        <form id="update-form">
-          <label>Project Key
-            <input type="password" id="project-key" required autocomplete="off">
-          </label>
-          <label>File ZIP baru (maks. 5 MB)
-            <input type="file" id="update-zip" accept=".zip,application/zip" required>
-          </label>
-          <label>Kunci demo
-            <input type="password" id="update-key" required autocomplete="off">
-          </label>
-          <button type="submit">Update website</button>
-        </form>
-        <p id="update-status" role="status"></p>
-      </div>
-    </section>
-    <footer>KELOMPOK 1 PAAS (PECEL)</footer>
-  </main>
-  <dialog id="receipt">
-    <h2>Project berhasil dibuat</h2>
-    <p>Simpan Project Key ini. Key tidak akan ditampilkan lagi di dashboard setelah ditutup.</p>
-    <input id="saved-key" readonly aria-label="Project Key">
-    <div class="actions">
-      <button id="copy" type="button">Salin key</button>
-      <button id="close-receipt" type="button" class="secondary">Tutup</button>
-    </div>
-    <p id="copy-status" role="status"></p>
-  </dialog>
-</body>
-</html>
+<aside class="sidebar">
+<a class="brand" href="#dashboard"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="currentColor"/><path d="M11 29V11h11c5 0 8 3 8 8s-3 8-8 8h-5v2zm6-8h5c2 0 3-1 3-3s-1-3-3-3h-5z" fill="#212121"/></svg><span>PECEL<small>Deployment console</small></span></a>
+<div class="nav-label">WORKSPACE</div>
+<nav aria-label="Navigasi utama"><button type="button" class="nav active" data-page="dashboard">Dashboard</button><button type="button" class="nav" data-page="projects">Projects</button></nav>
+<a class="repo-link" href="https://github.com/KyouzV/Pecel_Deployment" target="_blank" rel="noopener noreferrer">GitHub repository ↗</a>
+</aside>
+<main>
+<section id="dashboard" class="page">
+<header class="page-header"><div><p class="eyebrow">WORKSPACE</p><h1>Dashboard</h1><p>Ringkasan deployment dan informasi layanan.</p></div></header>
+<div class="stats">
+<article class="stat"><span>Local projects</span><strong id="stat-projects">0</strong><small>Tersimpan di browser ini</small></article>
+<article class="stat"><span>Recorded deployments</span><strong id="stat-deploys">0</strong><small>Maks. 50 aktivitas terakhir</small></article>
+<article class="stat"><span>API status</span><strong class="status-value" id="api-status">Checking</strong><small>Respons endpoint health</small></article>
+</div>
+<section class="panel service"><div><h2>Service information</h2><p>Cloudflare Pages · Static website hosting</p></div><div class="service-details"><span>ZIP maksimal 5 MB</span><span>HTML, CSS, JavaScript</span></div></section>
+<section class="panel"><div class="section-heading"><h2>Recent activity</h2><span class="muted">Browser ini</span></div><div id="activity-list"></div></section>
+</section>
+<section id="projects" class="page" hidden>
+<header class="page-header"><div><p class="eyebrow">WORKSPACE</p><h1>Projects</h1><p>Kelola website yang dibuat dari browser ini.</p></div><button type="button" id="open-create" class="primary">+ Create Project</button></header>
+<div id="project-list" class="project-list"></div><div id="empty" class="empty" hidden><h2>Belum ada project</h2><p>Buat project pertama melalui tombol Create Project.</p></div>
+</section>
+<footer>KELOMPOK 1 PAAS <span>PECEL</span></footer>
+</main>
+<dialog id="create-dialog" aria-labelledby="create-title">
+<div class="dialog-heading"><h2 id="create-title">Create Project</h2><button type="button" class="close" data-close="create-dialog" aria-label="Tutup">×</button></div>
+<p>Upload ZIP website statis. index.html harus berada di root ZIP.</p>
+<form id="create-form"><label>Nama project<input id="name" placeholder="contoh-website" required maxlength="58" pattern="[a-z0-9]([a-z0-9-]{0,56}[a-z0-9])?"></label>
+<label>File ZIP (maks. 5 MB)<input type="file" id="zip" accept=".zip,application/zip" required></label>
+<label>Demo Key<input type="password" id="key" required autocomplete="off"></label>
+<p id="create-status" role="status"></p><div class="actions"><button type="button" class="secondary" data-close="create-dialog">Batal</button><button class="primary" type="submit">Deploy website</button></div></form>
+</dialog>
+<dialog id="manage" aria-labelledby="manage-title">
+<div class="dialog-heading"><h2 id="manage-title">Kelola project</h2><button type="button" class="close" data-close="manage" aria-label="Tutup">×</button></div>
+<p>Masukkan Project Key untuk memperbarui website.</p>
+<form id="update-form"><label>Project Key<input type="password" id="project-key" required autocomplete="off"></label>
+<label>File ZIP baru (maks. 5 MB)<input type="file" id="update-zip" accept=".zip,application/zip" required></label>
+<label>Demo Key<input type="password" id="update-key" required autocomplete="off"></label>
+<p id="update-status" role="status"></p><div class="actions"><button type="button" class="secondary" data-close="manage">Batal</button><button class="primary" type="submit">Update website</button></div></form>
+</dialog>
+<dialog id="receipt" aria-labelledby="receipt-title"><div class="dialog-heading"><h2 id="receipt-title">Project berhasil dibuat</h2></div>
+<p>Simpan Project Key ini. Key hanya ditampilkan sekali dan akan dihapus dari tampilan setelah dialog ditutup.</p>
+<label>Project Key<input id="saved-key" readonly></label><p id="copy-status" role="status"></p>
+<div class="actions"><button id="copy" type="button" class="primary">Salin key</button><button id="close-receipt" type="button" class="secondary">Tutup</button></div></dialog>
+</body></html>
