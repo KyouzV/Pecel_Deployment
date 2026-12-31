@@ -84,15 +84,21 @@ export default {async fetch(request,env){
  const name=(request.headers.get('X-Project-Name')||'').trim().toLowerCase();
  if(!/^[a-z0-9](?:[a-z0-9-]{0,56}[a-z0-9])?$/.test(name))fail('Nama project tidak valid.');
  const mode=request.headers.get('X-Deploy-Mode');
- if(mode!=='create'&&mode!=='update')fail('Mode tidak valid.');
+ if(!['create','update','files','remove'].includes(mode))fail('Mode tidak valid.');
  const key=await sign(env,name);
- if(mode==='update'&&!await equal(request.headers.get('X-Project-Key')||'',key))fail('Project Key tidak valid.',403);
+ if(mode!=='create'&&!await equal(request.headers.get('X-Project-Key')||'',key))fail('Project Key tidak valid.',403);
  if(Number(request.headers.get('Content-Length')||0)>MAX)fail('ZIP maksimal 5 MB.',413);
  const reader=request.body?.getReader();if(!reader)fail('Pilih ZIP.');
  const chunks=[];let size=0;
  for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>MAX){await reader.cancel();fail('ZIP maksimal 5 MB.',413);}chunks.push(value);}
  const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length;}
  const files=unpack(bytes);
+ if(mode==='files')return reply({files:Object.keys(files)});
+ if(mode==='remove'){
+ let paths;try{paths=JSON.parse(decodeURIComponent(request.headers.get('X-Remove-Paths')||''));}catch{fail('Daftar file tidak valid.');}
+ if(!Array.isArray(paths)||!paths.length||paths.some(p=>typeof p!=='string'||p==='index.html'||!Object.hasOwn(files,p)))fail('File tidak valid; index.html wajib ada.');
+ for(const p of paths)delete files[p];
+ }
  if(mode==='create'){
  const p='/accounts/'+encodeURIComponent(env.CLOUDFLARE_ACCOUNT_ID)+'/pages/projects';
  await cf(env,p,json({name,production_branch:'main'}));
