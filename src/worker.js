@@ -39,6 +39,21 @@ function unpack(bytes){
  if(!Object.hasOwn(files,'index.html'))fail('index.html harus berada di root ZIP.');
  return files;
 }
+// PECEL injects its browser SDK during deployment so website owners do not
+// need to add a script tag or copy the SDK URL into their source files.
+const PECEL_SDK_SCRIPT = 'https://apps.pecel.workers.dev/pecel.js';
+function injectPecelSdk(files){
+ const tag='<script src="'+PECEL_SDK_SCRIPT+'" defer data-pecel-sdk></script>';
+ for(const [path,bytes] of Object.entries(files)){
+  if(!/\\.html?$/i.test(path))continue;
+  let source=new TextDecoder().decode(bytes);
+  if(/<script\\b[^>]*(?:data-pecel-sdk|src\\s*=\\s*["'][^"']*\\/pecel\\.js(?:[?#][^"']*)?["'])/i.test(source))continue;
+  if(/<\\/head\\s*>/i.test(source))source=source.replace(/<\\/head\\s*>/i,tag+'</head>');
+  else if(/<body\\b/i.test(source))source=source.replace(/<body\\b/i,tag+'<body');
+  else source=tag+source;
+  files[path]=enc.encode(source);
+ }
+}
 async function publish(env,name,files){
  const project='/accounts/'+encodeURIComponent(env.CLOUDFLARE_ACCOUNT_ID)+'/pages/projects/'+encodeURIComponent(name);
  const t=await cf(env,project+'/upload-token');const token=t?.jwt;
@@ -107,6 +122,6 @@ export default {async fetch(request,env){
  const p='/accounts/'+encodeURIComponent(env.CLOUDFLARE_ACCOUNT_ID)+'/pages/projects';
  await cf(env,p,json({name,production_branch:'main'}));
  }
- const result=await publish(env,name,files);return reply({...result,name,projectKey:key});
+ injectPecelSdk(files);\n const result=await publish(env,name,files);return reply({...result,name,projectKey:key});
  }catch(e){return reply({error:e.status?e.message:'Deploy gagal. Periksa konfigurasi Cloudflare.'},e.status||500);}
 }};
