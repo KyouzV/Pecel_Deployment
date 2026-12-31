@@ -40,6 +40,16 @@
 <label>Demo Key<input type="password" id="update-key" required autocomplete="off"></label>
 <p id="update-status" role="status"></p><div class="actions"><button type="button" class="secondary" data-close="manage">Batal</button><button class="primary" type="submit">Update website</button></div></form>
 </dialog>
+<dialog id="delete-dialog" aria-labelledby="delete-title">
+<div class="dialog-heading"><h2 id="delete-title">Delete Project</h2><button type="button" class="close" data-close="delete-dialog" aria-label="Tutup">×</button></div>
+<p>Website dan seluruh deployment project akan dihapus permanen.</p>
+<form id="delete-form"><label>Project Key<input id="delete-project-key" type="password" required autocomplete="off"></label><label>Demo Key<input id="delete-demo-key" type="password" required autocomplete="off"></label>
+<label>Ketik nama project untuk konfirmasi<input id="delete-confirm" required autocomplete="off"></label><p id="delete-status" role="status"></p><div class="actions"><button type="button" class="secondary" data-close="delete-dialog">Batal</button><button class="danger" type="submit">Delete Project</button></div></form></dialog>
+<dialog id="files-dialog" aria-labelledby="files-title">
+<div class="dialog-heading"><h2 id="files-title">File Manager</h2><button type="button" class="close" data-close="files-dialog" aria-label="Tutup">×</button></div>
+<p>Upload ZIP versi website terbaru untuk melihat file. Menghapus file akan deploy ulang ZIP tanpa file tersebut. index.html wajib ada.</p>
+<form id="files-form"><label>Project Key<input id="files-project-key" type="password" required autocomplete="off"></label><label>Demo Key<input id="files-demo-key" type="password" required autocomplete="off"></label><label>ZIP website terbaru<input id="files-zip" type="file" accept=".zip,application/zip" required></label><button class="primary" type="submit">Tampilkan file</button></form>
+<p id="files-status" role="status"></p><div id="files-list"></div></dialog>
 <dialog id="receipt" aria-labelledby="receipt-title"><div class="dialog-heading"><h2 id="receipt-title">Project berhasil dibuat</h2></div>
 <p>Simpan Project Key ini. Key hanya ditampilkan sekali dan akan dihapus dari tampilan setelah dialog ditutup.</p>
 <label>Project Key<input id="saved-key" readonly></label><p id="copy-status" role="status"></p>
