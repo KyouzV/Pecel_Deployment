@@ -90,24 +90,16 @@ function renderProjects() {
     link.textContent = project.name + '.pages.dev ↗';
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    const manage = document.createElement('button');
-    manage.type = 'button';
-    manage.className = 'secondary';
-    manage.textContent = 'Kelola project';
-    manage.addEventListener('click', () => {
-      selected = project.name;
-      $('#manage-title').textContent = 'Kelola: ' + selected;
-      $('#update-form').reset();
-      $('#update-status').textContent = '';
-      $('#manage').showModal();
-    });
-    const files = document.createElement('button');
-    files.type='button'; files.className='secondary'; files.textContent='File Manager';
-    files.addEventListener('click',()=>{ selected=project.name; $('#files-form').reset(); $('#files-list').replaceChildren(); $('#files-status').textContent=''; $('#files-title').textContent='File Manager: '+selected; $('#files-dialog').showModal(); });
-    const del = document.createElement('button');
-    del.type='button'; del.className='danger'; del.textContent='Delete Project';
-    del.addEventListener('click',()=>{ selected=project.name; $('#delete-form').reset(); $('#delete-status').textContent=''; $('#delete-title').textContent='Delete: '+selected; $('#delete-dialog').showModal(); });
-    card.append(title,link,manage,files,del);
+    const gear = document.createElement('button');
+    gear.type='button'; gear.className='gear'; gear.setAttribute('aria-label','Menu project '+project.name); gear.setAttribute('aria-expanded','false'); gear.textContent='⚙';
+    const menu=document.createElement('div'); menu.className='project-menu'; menu.hidden=true;
+    const add=(label,cls,action)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.addEventListener('click',()=>{menu.hidden=true;gear.setAttribute('aria-expanded','false');action();});menu.append(b);};
+    add('Update website','',()=>{selected=project.name;$('#manage-title').textContent='Kelola: '+selected;$('#update-form').reset();$('#update-status').textContent='';$('#manage').showModal();});
+    add('File Manager','',()=>{selected=project.name;$('#files-form').reset();$('#files-list').replaceChildren();$('#files-status').textContent='';$('#files-title').textContent='File Manager: '+selected;$('#files-dialog').showModal();});
+    add('Delete project','menu-danger',()=>{selected=project.name;$('#delete-form').reset();$('#delete-status').textContent='';$('#delete-title').textContent='Delete: '+selected;$('#delete-dialog').showModal();});
+    gear.addEventListener('click',()=>{const open=menu.hidden;document.querySelectorAll('.project-menu').forEach(m=>m.hidden=true);document.querySelectorAll('.gear').forEach(g=>g.setAttribute('aria-expanded','false'));menu.hidden=!open;gear.setAttribute('aria-expanded',String(open));});
+    const top=document.createElement('div');top.className='card-top';top.append(title,gear);
+    card.append(top,link,menu);
     list.append(card);
   }
 }
@@ -137,8 +129,9 @@ $('#create-form').addEventListener('submit', async event => {
   button.disabled = true;
   status.textContent = 'Sedang deploy...';
   try {
-    const name = $('#name').value.trim().toLowerCase();
-    const data = await deploy(name,'create',$('#zip').files[0],$('#key').value);
+    const requested = $('#name').value.trim().toLowerCase();
+    const data = await deploy(requested,'create',$('#zip').files[0],$('#key').value);
+    const name = data.name;
     if (!projects.some(p => p.name === name)) projects.push({name});
     const saved = record(name,'create');
     form.reset();
@@ -224,3 +217,6 @@ $('#files-form').addEventListener('submit',async event=>{
 });
 $('#files-zip').addEventListener('change',()=>{fileNames=[];removed=[];fileSession=null;$('#files-list').replaceChildren();$('#files-status').textContent='';});
 $('#files-dialog').addEventListener('close',()=>{$('#files-form').reset();$('#files-list').replaceChildren();$('#files-status').textContent='';removed=[];fileNames=[];fileSession=null;selected=null;});
+
+document.addEventListener('click',e=>{if(!e.target.closest('.project-card')){document.querySelectorAll('.project-menu').forEach(m=>m.hidden=true);document.querySelectorAll('.gear').forEach(g=>g.setAttribute('aria-expanded','false'));}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.project-menu').forEach(m=>m.hidden=true);document.querySelectorAll('.gear').forEach(g=>g.setAttribute('aria-expanded','false'));}});
