@@ -229,7 +229,7 @@ $('#database-form').addEventListener('submit',async event=>{
  try{
  const r=await fetch('/api/database/'+encodeURIComponent(name),{method:'POST',headers:{'X-Pecel-Key':$('#db-demo-key').value,'X-Project-Key':$('#db-project-key').value}});
  const data=await r.json();if(!r.ok)throw Error(data.error||'Gagal mengaktifkan database.');
- $('#db-sdk-script').value=location.origin+'/pecel.js';$('#db-admin').value=data.adminKey;$('#db-result').hidden=false;$('#db-status').textContent='Database aktif. SDK siap digunakan tanpa konfigurasi URL atau API Key manual.';
+ $('#db-sdk-script').value='https://apps.pecel.workers.dev/pecel.js';$('#db-admin').value=data.adminKey;$('#db-result').hidden=false;$('#db-status').textContent='Database aktif. SDK siap digunakan tanpa konfigurasi URL atau API Key manual.';
  }catch(e){$('#db-status').textContent=e.message;}finally{button.disabled=false;}
 });
 $('#database-dialog').addEventListener('close',()=>{$('#database-form').reset();$('#db-sdk-script').value='';$('#db-admin').value='';$('#db-result').hidden=true;$('#db-status').textContent='';selected=null;});

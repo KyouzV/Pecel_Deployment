@@ -1,15 +1,12 @@
 /**
  * PECEL Browser SDK
- * Automatically discovers the PECEL database for a *.pages.dev project.
+ * Uses the fixed PECEL Worker origin and discovers the project from a *.pages.dev website.
  * Public API access is intentionally public; do not store private data.
  */
 (function (root) {
   'use strict';
 
-  const loadedScript = document.currentScript;
-  const sdkOrigin = loadedScript && loadedScript.src
-    ? new URL(loadedScript.src, location.href).origin
-    : null;
+  const PECEL_WORKER_ORIGIN = 'https://apps.pecel.workers.dev';
 
   function inferProjectName() {
     const host = location.hostname.toLowerCase();
@@ -35,9 +32,8 @@
     const configPromise = explicit
       ? Promise.resolve({ url: options.url.trim(), apiKey: options.apiKey.trim() })
       : (async () => {
-          if (!sdkOrigin) throw new Error('PECEL: origin SDK tidak terdeteksi. Muat pecel.js langsung dari domain Worker PECEL.');
           const project = inferProjectName();
-          const endpoint = new URL('/api/database/' + encodeURIComponent(project) + '/config', sdkOrigin);
+          const endpoint = new URL('/api/database/' + encodeURIComponent(project) + '/config', PECEL_WORKER_ORIGIN);
           const response = await fetch(endpoint, { method: 'GET', cache: 'no-store' });
           const result = await response.json().catch(() => ({}));
           if (!response.ok) throw new Error(result.error || 'PECEL: konfigurasi database tidak ditemukan.');

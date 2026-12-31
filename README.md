@@ -218,10 +218,10 @@ panduan setup, deploy, dan pengujian dengan dua perangkat.
 
 SDK sekarang mendeteksi nama project dari hostname website PECEL Pages (`nama-project-pecel.pages.dev`) dan mengambil API URL serta Public API Key dari endpoint konfigurasi publik PECEL. Developer tidak perlu menyalin URL atau API Key, dan tidak perlu memasukkan Project ID.
 
-Tambahkan SDK ke website yang akan di-deploy. Ganti domain script dengan domain Worker PECEL kamu (domain dashboard PECEL):
+Tambahkan SDK ke website yang akan di-deploy. Gunakan alamat Worker PECEL berikut:
 
 ```html
-<script src="https://DOMAIN-WORKER-PECEL/pecel.js"></script>
+<script src="https://apps.pecel.workers.dev/pecel.js"></script>
 <script>
   // Nama project diambil otomatis dari domain website *.pages.dev.
   const db = Pecel.init();
@@ -245,7 +245,7 @@ Tambahkan SDK ke website yang akan di-deploy. Ganti domain script dengan domain 
 </script>
 ```
 
-`Pecel.init()` tidak memerlukan argumen. SDK menggunakan hostname website untuk menemukan project dan mengambil konfigurasi dari PECEL. `db.get()`, `db.save(data, version)`, `db.watch(callback, interval?)`, dan `db.ready()` tersedia. Polling default 15 detik. HTTP 409 berarti versi data berubah; ambil data terbaru, gabungkan perubahan, lalu coba lagi. SDK tidak melakukan overwrite diam-diam.
+`Pecel.init()` tidak memerlukan argumen. SDK selalu mengambil konfigurasi melalui Worker PECEL di `https://apps.pecel.workers.dev`, sedangkan nama project tetap dideteksi dari hostname website. `db.get()`, `db.save(data, version)`, `db.watch(callback, interval?)`, dan `db.ready()` tersedia. Polling default 15 detik. HTTP 409 berarti versi data berubah; ambil data terbaru, gabungkan perubahan, lalu coba lagi. SDK tidak melakukan overwrite diam-diam.
 
 **Batasan auto-discovery:** versi ini otomatis mendukung domain bawaan Cloudflare Pages (`*.pages.dev`). Custom domain belum dipetakan otomatis. Database harus sudah diaktifkan dari dashboard PECEL. Jika SDK memberi pesan database belum aktif, aktifkan dahulu di **Projects → Database / API**.
 
