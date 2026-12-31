@@ -89,3 +89,32 @@ Jangan commit secret ke GitHub. Untuk pengembangan lokal, buat `.dev.vars` yang 
 ## Status
 
 Versi 0.2. Pengujian manual telah berhasil untuk upload ZIP, update dengan key benar, dan penolakan key yang salah.
+
+## Database bersama (opsional)
+
+Fitur ini menyediakan satu dokumen JSON per project, bukan database SQL bebas. GET publik, PUT memerlukan Database Admin Key. Batas body 64 KiB. Data yang disimpan dapat dibaca siapa pun yang mengetahui URL; jangan gunakan untuk data pribadi, nilai, password, atau data kelas privat. Belum ada akun siswa, izin per kelas, atau realtime WebSocket. Website dapat melakukan polling setiap 15 detik. Tidak ada integrasi otomatis ke ZIP.
+
+### Setup sekali oleh pemilik PECEL
+1. Di Cloudflare, buka **Storage & Databases → D1 SQL Database**, buat database (misalnya `pecel-db`).
+2. Jalankan isi `schema.sql` di console database D1.
+3. Tambahkan binding D1 bernama `DB` ke Worker PECEL. Jika deploy lewat Workers Builds/Wrangler, tambahkan ke `wrangler.jsonc` agar binding tidak hilang saat deploy berikutnya (gunakan ID database yang sebenarnya):
+```json
+"d1_databases": [
+  { "binding": "DB", "database_name": "pecel-db", "database_id": "ID_DATABASE_ANDA" }
+]
+```
+Letakkan properti ini di root konfigurasi JSONC, dengan koma yang benar. Deploy ulang Worker. Jangan memasukkan secret ke repo. Pastikan secret lama tetap tersedia.
+
+### Mengaktifkan project
+Di Projects → menu roda gigi → Database / API, masukkan Demo Key dan Project Key, lalu Enable / Get API. Simpan URL dan Database Admin Key. Project lama juga bisa diaktifkan jika key masih dimiliki. Pengaktifan ulang tidak menghapus data. Menghapus project melalui PECEL juga menghapus dokumen database.
+
+### Integrasi Classroom
+URL yang ditampilkan adalah endpoint data, misalnya `https://<worker>/api/database/classroom-pecel/data`.
+- GET mengembalikan `{"data":{},"version":0}` pada awalnya.
+- PUT JSON `{"data":{"classes":[]},"version":0}` dengan header `Authorization: Bearer <Database Admin Key>` dan `Content-Type: application/json`.
+- Gunakan version dari GET terbaru. Jika 409, data sudah berubah; ambil ulang dan gabungkan perubahan sebelum menyimpan.
+- Poll GET setiap 15 detik untuk memperbarui tampilan. Simpan struktur kelas/matkul di dalam data.
+- Admin key hanya untuk admin tepercaya; jangan tanam di HTML/JS publik atau bagikan ke semua siswa. Untuk aplikasi dengan akun dan izin per kelas, perlu backend autentikasi tambahan. API ini adalah demo data publik, bukan sistem Classroom privat siap pakai.
+- Setelah mengubah kode Classroom, ZIP ulang dan gunakan Update website. Perubahan data berikutnya tidak memerlukan deploy ulang.
+
+Fitur membutuhkan D1 yang sudah dikonfigurasi. Kuota dan biaya mengikuti paket Cloudflare. Uji dengan dua browser sebelum dipakai.
