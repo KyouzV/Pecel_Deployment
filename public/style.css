@@ -70,3 +70,8 @@ footer span{color:var(--accent)}
 @media(max-width:700px){body{display:block}.sidebar{width:100%;padding:14px 16px;border-right:0;border-bottom:1px solid var(--line)}.brand{margin-bottom:14px;padding:0}.brand svg{width:34px;height:34px}.nav-label,.repo-link{display:none}nav{display:flex;gap:8px}.nav{flex:1;text-align:center}main{padding:24px 16px;min-height:65vh}.page-header{align-items:flex-start;flex-wrap:wrap}.stats{gap:10px}.stat,.panel,.project-card{padding:16px}}
 @media(max-width:420px){.stats{grid-template-columns:1fr}.page-header .primary{width:100%}.activity-row{flex-direction:column;gap:2px}.activity-row time{text-align:left}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+.danger{background:#502b2b;color:#ffb7b7;border:1px solid #854444;border-radius:7px;padding:10px 16px;font-weight:650}
+.danger:hover:not(:disabled){background:#713535;color:#fff}
+.file-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.file-row span{overflow-wrap:anywhere;min-width:0}
+.file-row button{flex-shrink:0}
