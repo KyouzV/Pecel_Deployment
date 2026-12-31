@@ -4,7 +4,7 @@ const response = (data,status=200) => Response.json(data,{status,headers:{
  'Cache-Control':'no-store',
  'Access-Control-Allow-Origin':'*',
  'Access-Control-Allow-Methods':'GET, PUT, OPTIONS',
- 'Access-Control-Allow-Headers':'Content-Type, Authorization'
+ 'Access-Control-Allow-Headers':'Content-Type, Authorization, X-Pecel-Key'
 }});
 async function publicKey(env,name){
  const key=await crypto.subtle.importKey('raw',enc.encode(env.PROJECT_SIGNING_KEY),{name:'HMAC',hash:'SHA-256'},false,['sign']);
