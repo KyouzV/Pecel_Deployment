@@ -95,7 +95,7 @@ function renderProjects() {
     const menu=document.createElement('div'); menu.className='project-menu'; menu.hidden=true;
     const add=(label,cls,action)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.addEventListener('click',()=>{menu.hidden=true;gear.setAttribute('aria-expanded','false');action();});menu.append(b);};
     add('Update website','',()=>{selected=project.name;$('#manage-title').textContent='Kelola: '+selected;$('#update-form').reset();$('#update-status').textContent='';$('#manage').showModal();});
-    add('Database / API','',()=>{selected=project.name;$('#database-title').textContent='Database: '+selected;$('#database-form').reset();$('#db-result').hidden=true;$('#db-url').value='';$('#db-public').value='';$('#db-admin').value='';$('#db-status').textContent='';$('#database-dialog').showModal();});
+    add('Database / API','',()=>{selected=project.name;$('#database-title').textContent='Database: '+selected;$('#database-form').reset();$('#db-result').hidden=true;$('#db-sdk-script').value='';$('#db-admin').value='';$('#db-status').textContent='';$('#database-dialog').showModal();});
     add('File Manager','',()=>{selected=project.name;$('#files-form').reset();$('#files-list').replaceChildren();$('#files-status').textContent='';$('#files-title').textContent='File Manager: '+selected;$('#files-dialog').showModal();});
     add('Delete project','menu-danger',()=>{selected=project.name;$('#delete-form').reset();$('#delete-status').textContent='';$('#delete-title').textContent='Delete: '+selected;$('#delete-dialog').showModal();});
     gear.addEventListener('click',()=>{const open=menu.hidden;document.querySelectorAll('.project-menu').forEach(m=>m.hidden=true);document.querySelectorAll('.gear').forEach(g=>g.setAttribute('aria-expanded','false'));menu.hidden=!open;gear.setAttribute('aria-expanded',String(open));});
@@ -225,11 +225,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelec
 $('#database-form').addEventListener('submit',async event=>{
  event.preventDefault();const name=selected;if(!name)return;
  const button=event.currentTarget.querySelector('[type=submit]');button.disabled=true;
- $('#db-result').hidden=true;$('#db-url').value='';$('#db-admin').value='';$('#db-status').textContent='Memproses...';
+ $('#db-result').hidden=true;$('#db-sdk-script').value='';$('#db-admin').value='';$('#db-status').textContent='Memproses...';
  try{
  const r=await fetch('/api/database/'+encodeURIComponent(name),{method:'POST',headers:{'X-Pecel-Key':$('#db-demo-key').value,'X-Project-Key':$('#db-project-key').value}});
  const data=await r.json();if(!r.ok)throw Error(data.error||'Gagal mengaktifkan database.');
- $('#db-url').value=data.url;$('#db-public').value=data.apiKey||'';$('#db-admin').value=data.adminKey;$('#db-result').hidden=false;$('#db-status').textContent='Database aktif. Public API Key dapat digunakan oleh SDK; Admin Key hanya untuk pengelola tepercaya.';
+ $('#db-sdk-script').value=location.origin+'/pecel.js';$('#db-admin').value=data.adminKey;$('#db-result').hidden=false;$('#db-status').textContent='Database aktif. SDK siap digunakan tanpa konfigurasi URL atau API Key manual.';
  }catch(e){$('#db-status').textContent=e.message;}finally{button.disabled=false;}
 });
-$('#database-dialog').addEventListener('close',()=>{$('#database-form').reset();$('#db-url').value='';$('#db-public').value='';$('#db-admin').value='';$('#db-result').hidden=true;$('#db-status').textContent='';selected=null;});
+$('#database-dialog').addEventListener('close',()=>{$('#database-form').reset();$('#db-sdk-script').value='';$('#db-admin').value='';$('#db-result').hidden=true;$('#db-status').textContent='';selected=null;});
