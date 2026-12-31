@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS project_databases (
+  project TEXT PRIMARY KEY,
+  data TEXT NOT NULL DEFAULT '{}',
+  version INTEGER NOT NULL DEFAULT 0
+);
