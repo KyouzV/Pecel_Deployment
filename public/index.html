@@ -50,6 +50,14 @@
 <p>Upload ZIP versi website terbaru untuk melihat file. Menghapus file akan deploy ulang ZIP tanpa file tersebut. index.html wajib ada.</p>
 <form id="files-form"><label>Project Key<input id="files-project-key" type="password" required autocomplete="off"></label><label>Demo Key<input id="files-demo-key" type="password" required autocomplete="off"></label><label>ZIP website terbaru<input id="files-zip" type="file" accept=".zip,application/zip" required></label><button class="primary" type="submit">Tampilkan file</button></form>
 <p id="files-status" role="status"></p><div id="files-list"></div></dialog>
+<dialog id="database-dialog" aria-labelledby="database-title">
+<div class="dialog-heading"><h2 id="database-title">Project Database</h2><button type="button" class="close" data-close="database-dialog" aria-label="Tutup">×</button></div>
+<p>Aktifkan database bersama untuk project ini. Data dapat dibaca publik; hanya pemegang Database Admin Key yang boleh menulis.</p>
+<form id="database-form"><label>Project Key<input id="db-project-key" type="password" required autocomplete="off"></label><label>Demo Key<input id="db-demo-key" type="password" required autocomplete="off"></label>
+<div class="actions"><button type="submit" class="primary">Enable / Get API</button></div></form>
+<p id="db-status" role="status"></p>
+<div id="db-result" hidden><label>API URL<input id="db-url" readonly></label><label>Database Admin Key<input id="db-admin" readonly></label><p>Salin URL ke kode Classroom. Simpan admin key secara pribadi, jangan masukkan ke file website publik. Integrasi API diperlukan sebelum data bisa sinkron.</p></div>
+</dialog>
 <dialog id="receipt" aria-labelledby="receipt-title"><div class="dialog-heading"><h2 id="receipt-title">Project berhasil dibuat</h2></div>
 <p>Simpan Project Key ini. Key hanya ditampilkan sekali dan akan dihapus dari tampilan setelah dialog ditutup.</p>
 <label>Project Key<input id="saved-key" readonly></label><p id="copy-status" role="status"></p>
