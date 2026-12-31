@@ -52,11 +52,11 @@
 <p id="files-status" role="status"></p><div id="files-list"></div></dialog>
 <dialog id="database-dialog" aria-labelledby="database-title">
 <div class="dialog-heading"><h2 id="database-title">Project Database</h2><button type="button" class="close" data-close="database-dialog" aria-label="Tutup">×</button></div>
-<p>Aktifkan database bersama untuk project ini. Data dapat dibaca publik; hanya pemegang Database Admin Key yang boleh menulis.</p>
+<p>Aktifkan database bersama untuk project ini. Data dapat dibaca publik; SDK memakai Public API Key untuk penulisan data bersama.</p>
 <form id="database-form"><label>Project Key<input id="db-project-key" type="password" required autocomplete="off"></label><label>Demo Key<input id="db-demo-key" type="password" required autocomplete="off"></label>
 <div class="actions"><button type="submit" class="primary">Enable / Get API</button></div></form>
 <p id="db-status" role="status"></p>
-<div id="db-result" hidden><label>API URL<input id="db-url" readonly></label><label>Database Admin Key<input id="db-admin" readonly></label><p>Salin URL ke kode Classroom. Simpan admin key secara pribadi, jangan masukkan ke file website publik. Integrasi API diperlukan sebelum data bisa sinkron.</p></div>
+<div id="db-result" hidden><label>SDK Script URL<input id="db-sdk-script" readonly></label><label>Database Admin Key (rahasia)<input id="db-admin" readonly></label><p>Salin SDK Script URL ke website yang ingin dihubungkan. SDK akan menemukan API URL dan Public API Key secara otomatis dari domain project *.pages.dev. Tidak perlu menyalin API URL, Public API Key, atau memasukkan Project ID.</p><p>Di website kamu, muat script tersebut lalu jalankan <code>const db = Pecel.init();</code>. Admin Key hanya untuk pengelola dan jangan pernah masukkan ke website publik. Public API Key yang dipakai SDK memberi izin tulis ke seluruh dokumen JSON project; jangan gunakan untuk data privat.</p></div>
 </dialog>
 <dialog id="receipt" aria-labelledby="receipt-title"><div class="dialog-heading"><h2 id="receipt-title">Project berhasil dibuat</h2></div>
 <p>Simpan Project Key ini. Key hanya ditampilkan sekali dan akan dihapus dari tampilan setelah dialog ditutup.</p>
