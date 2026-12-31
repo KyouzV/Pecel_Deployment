@@ -1,34 +1,61 @@
 /**
  * PECEL Browser SDK
- * Public project database client. The API key grants write access to the
- * project's shared JSON document; never use it for private/user-sensitive data.
+ * Automatically discovers the PECEL database for a *.pages.dev project.
+ * Public API access is intentionally public; do not store private data.
  */
 (function (root) {
   'use strict';
 
-  function init(options) {
-    if (!options || typeof options.url !== 'string' || !options.url.trim()) {
-      throw new Error('Pecel.init: url wajib diisi.');
-    }
-    if (typeof options.apiKey !== 'string' || !options.apiKey.trim()) {
-      throw new Error('Pecel.init: apiKey wajib diisi.');
-    }
+  const loadedScript = document.currentScript;
+  const sdkOrigin = loadedScript && loadedScript.src
+    ? new URL(loadedScript.src, location.href).origin
+    : null;
 
-    const url = options.url.trim();
-    const apiKey = options.apiKey.trim();
+  function inferProjectName() {
+    const host = location.hostname.toLowerCase();
+    if (!host.endsWith('.pages.dev')) {
+      throw new Error('PECEL: auto-discovery saat ini membutuhkan domain project *.pages.dev.');
+    }
+    const name = host.slice(0, -'.pages.dev'.length);
+    if (!/^[a-z0-9](?:[a-z0-9-]{0,56}[a-z0-9])?$/.test(name)) {
+      throw new Error('PECEL: nama project tidak dapat dikenali dari domain website.');
+    }
+    return name;
+  }
+
+  function init(options = {}) {
+    if (!options || typeof options !== 'object' || Array.isArray(options)) {
+      throw new Error('Pecel.init: options harus berupa object.');
+    }
     const pollInterval = Number.isFinite(options.pollInterval)
-      ? Math.max(5000, options.pollInterval)
-      : 15000;
+      ? Math.max(5000, options.pollInterval) : 15000;
+    const explicit = typeof options.url === 'string' && options.url.trim()
+      && typeof options.apiKey === 'string' && options.apiKey.trim();
+
+    const configPromise = explicit
+      ? Promise.resolve({ url: options.url.trim(), apiKey: options.apiKey.trim() })
+      : (async () => {
+          if (!sdkOrigin) throw new Error('PECEL: origin SDK tidak terdeteksi. Muat pecel.js langsung dari domain Worker PECEL.');
+          const project = inferProjectName();
+          const endpoint = new URL('/api/database/' + encodeURIComponent(project) + '/config', sdkOrigin);
+          const response = await fetch(endpoint, { method: 'GET', cache: 'no-store' });
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(result.error || 'PECEL: konfigurasi database tidak ditemukan.');
+          if (typeof result.url !== 'string' || typeof result.apiKey !== 'string') {
+            throw new Error('PECEL: konfigurasi database dari server tidak valid.');
+          }
+          return result;
+        })();
 
     async function request(method, body) {
-      const response = await fetch(url, {
-        method,
-        cache: 'no-store',
+      const config = await configPromise;
+      const response = await fetch(config.url, {
+        method, cache: 'no-store',
         headers: {
           'Accept': 'application/json',
           ...(method === 'PUT' ? {
             'Content-Type': 'application/json',
-            'X-Pecel-Key': apiKey
+            'X-Pecel-Key': config.apiKey
           } : {})
         },
         ...(body ? { body: JSON.stringify(body) } : {})
@@ -44,14 +71,8 @@
     }
 
     return Object.freeze({
-      /** Returns { data, version }. */
+      ready: () => configPromise.then(() => true),
       get: () => request('GET'),
-
-      /**
-       * Replaces the shared JSON document using optimistic concurrency.
-       * Pass the version returned by get(). On HTTP 409, fetch again,
-       * merge the changes, then retry; the SDK never silently overwrites.
-       */
       save: (data, version) => {
         if (!data || typeof data !== 'object' || Array.isArray(data)) {
           throw new Error('Pecel.save: data harus berupa object JSON.');
@@ -61,38 +82,20 @@
         }
         return request('PUT', { data, version });
       },
-
-      /**
-       * Polls the shared document. callback receives { data, version }.
-       * Returns a stop() function. Polling does not write or merge data.
-       */
       watch(callback, interval = pollInterval) {
-        if (typeof callback !== 'function') {
-          throw new Error('Pecel.watch: callback wajib berupa function.');
-        }
-        let stopped = false;
-        let busy = false;
+        if (typeof callback !== 'function') throw new Error('Pecel.watch: callback wajib berupa function.');
+        let stopped = false, busy = false;
         const delay = Number.isFinite(interval) ? Math.max(5000, interval) : pollInterval;
-
         async function tick() {
           if (stopped || busy) return;
           busy = true;
-          try {
-            const result = await request('GET');
-            if (!stopped) callback(result);
-          } catch (error) {
-            if (!stopped) callback(null, error);
-          } finally {
-            busy = false;
-          }
+          try { const result = await request('GET'); if (!stopped) callback(result); }
+          catch (error) { if (!stopped) callback(null, error); }
+          finally { busy = false; }
         }
-
         tick();
         const timer = setInterval(tick, delay);
-        return function stop() {
-          stopped = true;
-          clearInterval(timer);
-        };
+        return () => { stopped = true; clearInterval(timer); };
       }
     });
   }
