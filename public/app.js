@@ -232,4 +232,4 @@ $('#database-form').addEventListener('submit',async event=>{
  $('#db-admin').value=data.adminKey;$('#db-result').hidden=false;$('#db-status').textContent='Database aktif. SDK siap digunakan tanpa konfigurasi URL atau API Key manual.';
  }catch(e){$('#db-status').textContent=e.message;}finally{button.disabled=false;}
 });
-$('#database-dialog').addEventListener('close',()=>{$('#database-form').reset();$('#db-sdk-script').value='';$('#db-admin').value='';$('#db-result').hidden=true;$('#db-status').textContent='';selected=null;});
+$('#database-dialog').addEventListener('close',()=>{$('#database-form').reset();$('#db-admin').value='';$('#db-result').hidden=true;$('#db-status').textContent='';selected=null;});
