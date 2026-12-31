@@ -1,3 +1,4 @@
+import { database } from './database.js';
 import { unzipSync } from 'fflate';
 import { blake3 } from '@noble/hashes/blake3';
 import { bytesToHex } from '@noble/hashes/utils';
@@ -65,6 +66,7 @@ async function publish(env,name,files){
 export default {async fetch(request,env){
  const url=new URL(request.url);
  if(!url.pathname.startsWith('/api/'))return env.ASSETS.fetch(request);
+ if(url.pathname.startsWith('/api/database/'))return database(request,env,url,sign);
  if(url.pathname==='/api/health'&&request.method==='GET')return reply({ok:true});
  if(url.pathname==='/api/project'&&request.method==='DELETE'){
  try{
@@ -74,6 +76,7 @@ export default {async fetch(request,env){
  if(!/^[a-z0-9](?:[a-z0-9-]{0,56}[a-z0-9])?$/.test(name))fail('Nama project tidak valid.');
  if(!await equal(request.headers.get('X-Project-Key')||'',await sign(env,name)))fail('Project Key tidak valid.',403);
  await cf(env,'/accounts/'+encodeURIComponent(env.CLOUDFLARE_ACCOUNT_ID)+'/pages/projects/'+encodeURIComponent(name)+'?force=true',{method:'DELETE'});
+ if(env.DB){try{await env.DB.prepare('DELETE FROM project_databases WHERE project=?').bind(name).run();}catch{return reply({error:'Project terhapus, tetapi data D1 gagal dibersihkan. Hapus data project secara manual di D1.'},500);}}
  return reply({ok:true});
  }catch(e){return reply({error:e.status?e.message:'Penghapusan gagal.'},e.status||500);}
  }
