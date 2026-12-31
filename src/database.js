@@ -1,4 +1,4 @@
-// Shared JSON document per project. Public reads, admin-only writes.
+// Shared JSON document per project. Public reads, authenticated-by-key writes.
 const enc = new TextEncoder();
 const response = (data,status=200) => Response.json(data,{status,headers:{
  'Cache-Control':'no-store',
@@ -21,17 +21,23 @@ async function matches(a,b){
  const p=new Uint8Array(x),q=new Uint8Array(y);let d=0;for(let i=0;i<p.length;i++)d|=p[i]^q[i];return d===0;
 }
 export async function database(request,env,url,sign){
- const match=url.pathname.match(/^\/api\/database\/([a-z0-9-]+)(\/data)?$/);
+ const match=url.pathname.match(/^\/api\/database\/([a-z0-9-]+)(?:\/(data|config))?$/);
  if(!match)return response({error:'Endpoint tidak ditemukan.'},404);
- const name=match[1];
+ const name=match[1],endpoint=match[2]||'manage';
  if(name.length>58||!(/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(name)))return response({error:'Nama tidak valid.'},400);
  if(request.method==='OPTIONS')return response({});
  if(!env.DB)return response({error:'D1 belum dikonfigurasi.'},503);
  if(!env.PROJECT_SIGNING_KEY)return response({error:'Konfigurasi belum lengkap.'},503);
  try{
-  if(!match[2]){
+  if(endpoint==='config'){
+   if(request.method!=='GET')return response({error:'Method tidak valid.'},405);
+   const row=await env.DB.prepare('SELECT version FROM project_databases WHERE project=?').bind(name).first();
+   if(!row)return response({error:'Database belum aktif.'},404);
+   // Public configuration contains only the public write key, never the admin key.
+   return response({url:url.origin+'/api/database/'+name+'/data',apiKey:await publicKey(env,name)});
+  }
+  if(endpoint==='manage'){
    if(!['POST','GET'].includes(request.method))return response({error:'Method tidak valid.'},405);
-   // Management endpoint: same-origin console only; no CORS permission.
    const origin=request.headers.get('Origin');
    if(origin&&origin!==url.origin)return Response.json({error:'Origin tidak valid.'},{status:403});
    if(!env.PECEL_DEMO_KEY||!await matches(request.headers.get('X-Pecel-Key')||'',env.PECEL_DEMO_KEY)||!await matches(request.headers.get('X-Project-Key')||'',await sign(env,name)))return Response.json({error:'Key tidak valid.'},{status:403});
