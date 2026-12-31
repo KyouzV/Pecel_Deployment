@@ -214,19 +214,17 @@ panduan setup, deploy, dan pengujian dengan dua perangkat.
 **Penting:** GET bersifat publik. Jangan simpan data pribadi atau sensitif. Admin key memberi akses tulis ke seluruh dokumen project, bukan akun login pengguna. Untuk pengeditan banyak pengguna dengan izin terkontrol, diperlukan backend terautentikasi terpisah. Jangan masukkan secret asli ke prompt AI publik atau repository. Data yang berhasil masuk D1 tidak otomatis tampil di perangkat lain jika aplikasi tidak mengambil API.
 
 
-## PECEL Browser SDK (baru)
+## PECEL Browser SDK (auto-discovery)
 
-Setelah database diaktifkan, dashboard menampilkan **API URL**, **Public API Key**, dan **Database Admin Key**. Untuk website statis, gunakan hanya API URL dan Public API Key. Jangan pernah memasukkan Admin Key ke HTML/JavaScript publik.
+SDK sekarang mendeteksi nama project dari hostname website PECEL Pages (`nama-project-pecel.pages.dev`) dan mengambil API URL serta Public API Key dari endpoint konfigurasi publik PECEL. Developer tidak perlu menyalin URL atau API Key, dan tidak perlu memasukkan Project ID.
 
-Muat SDK dari domain Worker PECEL kamu (ganti `https://PECEL_WORKER_DOMAIN` dengan domain Worker yang benar):
+Tambahkan SDK ke website yang akan di-deploy. Ganti domain script dengan domain Worker PECEL kamu (domain dashboard PECEL):
 
 ```html
-<script src="https://PECEL_WORKER_DOMAIN/pecel.js"></script>
+<script src="https://DOMAIN-WORKER-PECEL/pecel.js"></script>
 <script>
-  const db = Pecel.init({
-    url: "API_URL_DARI_DASHBOARD",
-    apiKey: "PUBLIC_API_KEY_DARI_DASHBOARD"
-  });
+  // Nama project diambil otomatis dari domain website *.pages.dev.
+  const db = Pecel.init();
 
   async function loadData() {
     const result = await db.get();
@@ -235,16 +233,11 @@ Muat SDK dari domain Worker PECEL kamu (ganti `https://PECEL_WORKER_DOMAIN` deng
 
   loadData();
 
-  // Polling bersama setiap 15 detik. Callback menerima {data, version}.
   const stop = db.watch((result, error) => {
-    if (error) {
-      console.error("PECEL sync error:", error);
-      return;
-    }
+    if (error) return console.error("PECEL sync error:", error);
     console.log("Data terbaru:", result.data);
   });
 
-  // Contoh menyimpan perubahan menggunakan versi terakhir:
   async function saveData(nextData) {
     const latest = await db.get();
     return db.save(nextData, latest.version);
@@ -252,6 +245,8 @@ Muat SDK dari domain Worker PECEL kamu (ganti `https://PECEL_WORKER_DOMAIN` deng
 </script>
 ```
 
-SDK menyediakan `Pecel.init({url, apiKey})`, `db.get()`, `db.save(data, version)`, dan `db.watch(callback, interval?)`. Polling default 15 detik. Jika save mengembalikan HTTP 409, ambil data terbaru, gabungkan perubahan, lalu coba lagi; SDK tidak melakukan overwrite diam-diam.
+`Pecel.init()` tidak memerlukan argumen. SDK menggunakan hostname website untuk menemukan project dan mengambil konfigurasi dari PECEL. `db.get()`, `db.save(data, version)`, `db.watch(callback, interval?)`, dan `db.ready()` tersedia. Polling default 15 detik. HTTP 409 berarti versi data berubah; ambil data terbaru, gabungkan perubahan, lalu coba lagi. SDK tidak melakukan overwrite diam-diam.
 
-**Batas keamanan:** Public API Key adalah kunci akses tulis publik, bukan identitas/login pengguna. Siapa pun yang mendapatkannya dapat menulis ulang seluruh dokumen JSON project (maksimal 64 KiB). Jangan gunakan untuk aplikasi privat atau data sensitif. Untuk hak akses dosen/mahasiswa, diperlukan autentikasi dan backend yang memeriksa izin per pengguna. Admin Key tetap hanya untuk pengelola dan tidak boleh dikirim ke browser.
+**Batasan auto-discovery:** versi ini otomatis mendukung domain bawaan Cloudflare Pages (`*.pages.dev`). Custom domain belum dipetakan otomatis. Database harus sudah diaktifkan dari dashboard PECEL. Jika SDK memberi pesan database belum aktif, aktifkan dahulu di **Projects → Database / API**.
+
+**Batas keamanan:** endpoint konfigurasi hanya mengembalikan API URL dan Public API Key, tidak pernah mengembalikan Admin Key. Public API Key tetap merupakan kunci tulis publik: siapa pun dapat mengganti seluruh dokumen JSON project (maksimal 64 KiB). Jangan gunakan untuk data privat, password, nilai, atau informasi sensitif. Untuk hak akses per pengguna/kelas, perlu backend terautentikasi terpisah. Admin Key hanya untuk pengelola tepercaya dan tidak boleh dikirim ke browser.
