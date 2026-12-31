@@ -75,3 +75,15 @@ footer span{color:var(--accent)}
 .file-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .file-row span{overflow-wrap:anywhere;min-width:0}
 .file-row button{flex-shrink:0}
+
+/* Compact project cards and responsive controls */
+.project-card{position:relative;gap:10px;align-items:stretch;min-width:0;transition:border-color .15s ease}
+.project-card:hover{border-color:#617171}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.card-top h3{min-width:0}
+.gear{display:grid;place-items:center;width:40px;height:40px;flex-shrink:0;border:1px solid var(--line);border-radius:8px;background:#393b3b;color:var(--text);font-size:22px;margin:0!important}
+.gear:hover,.gear[aria-expanded=true]{background:#193e40;color:var(--accent)}
+.project-menu{display:grid;gap:3px;border-top:1px solid var(--line);padding-top:8px}
+.project-menu button{margin:0;text-align:left;border:0;border-radius:6px;background:transparent;color:var(--text);padding:10px 12px;min-height:42px}
+.project-menu button:hover{background:#414747}.project-menu .menu-danger{color:#ffb7b7}
+@media(max-width:700px){.project-list{grid-template-columns:1fr;gap:12px}.gear{width:44px;height:44px}dialog{padding:18px}input{font-size:16px}.actions button{min-height:44px}}
