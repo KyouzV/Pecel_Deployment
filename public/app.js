@@ -101,7 +101,13 @@ function renderProjects() {
       $('#update-status').textContent = '';
       $('#manage').showModal();
     });
-    card.append(title,link,manage);
+    const files = document.createElement('button');
+    files.type='button'; files.className='secondary'; files.textContent='File Manager';
+    files.addEventListener('click',()=>{ selected=project.name; $('#files-form').reset(); $('#files-list').replaceChildren(); $('#files-status').textContent=''; $('#files-title').textContent='File Manager: '+selected; $('#files-dialog').showModal(); });
+    const del = document.createElement('button');
+    del.type='button'; del.className='danger'; del.textContent='Delete Project';
+    del.addEventListener('click',()=>{ selected=project.name; $('#delete-form').reset(); $('#delete-status').textContent=''; $('#delete-title').textContent='Delete: '+selected; $('#delete-dialog').showModal(); });
+    card.append(title,link,manage,files,del);
     list.append(card);
   }
 }
@@ -177,3 +183,44 @@ $('#update-form').addEventListener('submit', async event => {
 $('#manage').addEventListener('close', () => { $('#update-form').reset(); selected = null; });
 showPage(location.hash.slice(1));
 checkHealth();
+
+$('#delete-form').addEventListener('submit',async event=>{
+ event.preventDefault(); const name=selected; if(!name)return;
+ const button=event.currentTarget.querySelector('[type=submit]'); const status=$('#delete-status');
+ if($('#delete-confirm').value.trim()!==name){status.textContent='Nama konfirmasi tidak cocok.';return;}
+ button.disabled=true; status.textContent='Menghapus project...';
+ try{
+ const r=await fetch('/api/project',{method:'DELETE',headers:{'X-Project-Name':name,'X-Project-Key':$('#delete-project-key').value,'X-Pecel-Key':$('#delete-demo-key').value}});
+ const data=await r.json(); if(!r.ok)throw Error(data.error||'Gagal menghapus.');
+ projects=projects.filter(p=>p.name!==name); save(); $('#delete-dialog').close(); renderProjects(); renderDashboard();
+ }catch(e){status.textContent=e.message;}finally{button.disabled=false;}
+});
+$('#delete-dialog').addEventListener('close',()=>{$('#delete-form').reset();selected=null;});
+let removed=[], fileNames=[], fileSession=null;
+async function fileRequest(mode,paths=[]){
+ if(!selected)throw Error('Project tidak dipilih.');
+ const file=$('#files-zip').files[0]; if(!file||file.size>5*1024*1024)throw Error('ZIP maksimal 5 MB.');
+ const r=await fetch('/api/deploy',{method:'POST',headers:{'Content-Type':'application/zip','X-Pecel-Key':$('#files-demo-key').value,'X-Project-Name':selected,'X-Deploy-Mode':mode,'X-Project-Key':$('#files-project-key').value,'X-Remove-Paths':encodeURIComponent(JSON.stringify(paths))},body:file});
+ const data=await r.json(); if(!r.ok)throw Error(data.error||'Permintaan gagal.');return data;
+}
+function renderFiles(){
+ const list=$('#files-list');list.replaceChildren();
+ for(const path of fileNames.filter(p=>!removed.includes(p))){
+ const row=document.createElement('div');row.className='file-row';
+ const label=document.createElement('span');label.textContent=path;
+ const button=document.createElement('button');button.type='button';button.className='danger';button.textContent='Hapus';button.disabled=path==='index.html';
+ button.addEventListener('click',async()=>{
+ if(!confirm('Hapus '+path+' dan deploy ulang website?'))return;
+ const status=$('#files-status');const buttons=[...list.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);status.textContent='Deploy ulang...';
+ try{const next=[...removed,path];await fileRequest('remove',next);removed=next;record(selected,'update');renderFiles();status.textContent='File dihapus dari deployment baru.';}
+ catch(e){status.textContent=e.message;buttons.forEach(b=>b.disabled=false);renderFiles();}
+ });row.append(label,button);list.append(row);
+ }
+}
+$('#files-form').addEventListener('submit',async event=>{
+ event.preventDefault();const button=event.currentTarget.querySelector('[type=submit]');const status=$('#files-status');button.disabled=true;status.textContent='Membaca ZIP...';
+ try{const data=await fileRequest('files');fileNames=data.files;removed=[];fileSession=$('#files-zip').files[0];renderFiles();status.textContent='Daftar file dari ZIP yang diunggah.';}
+ catch(e){status.textContent=e.message;}finally{button.disabled=false;}
+});
+$('#files-zip').addEventListener('change',()=>{fileNames=[];removed=[];fileSession=null;$('#files-list').replaceChildren();$('#files-status').textContent='';});
+$('#files-dialog').addEventListener('close',()=>{$('#files-form').reset();$('#files-list').replaceChildren();$('#files-status').textContent='';removed=[];fileNames=[];fileSession=null;selected=null;});
