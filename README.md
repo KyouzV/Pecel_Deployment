@@ -118,3 +118,97 @@ URL yang ditampilkan adalah endpoint data, misalnya `https://<worker>/api/databa
 - Setelah mengubah kode Classroom, ZIP ulang dan gunakan Update website. Perubahan data berikutnya tidak memerlukan deploy ulang.
 
 Fitur membutuhkan D1 yang sudah dikonfigurasi. Kuota dan biaya mengikuti paket Cloudflare. Uji dengan dua browser sebelum dipakai.
+
+
+---
+
+## Universal integration guide / Panduan integrasi universal
+
+[English](#english) | [Bahasa Indonesia](#bahasa-indonesia)
+
+### English
+
+PECEL provides a shared persistent JSON database per project. All visitors to the same integrated website can read the same data. Synchronization is near real-time through polling (recommended: every 15 seconds), not WebSockets. Deploying a ZIP alone does not connect its code to the database.
+
+1. Create a project in PECEL and save its Project Key.
+2. Open **Projects → Database / API**, enter the required keys, and enable the database.
+3. Copy the full API URL and Database Admin Key. Keep the key private.
+4. Give the following prompt and your source code to your coding assistant. Replace the placeholders locally; do not commit the admin key or put it in public frontend code.
+5. Deploy the integrated ZIP. Configure the server-side write service separately if needed; PECEL ZIP hosting is static only. Test in two browsers or devices.
+
+#### Universal AI prompt (English)
+
+```text
+Integrate my existing web application with PECEL Database API.
+API URL: [FULL_DATA_ENDPOINT]
+Project name: [PROJECT_NAME]
+Database Admin Key: [ADMIN_KEY_CONFIGURED_AS_SERVER_SECRET]
+
+GET the full API URL to receive {"data": {}, "version": 0}.
+PUT to the same URL with Content-Type: application/json and
+Authorization: Bearer <Database Admin Key>.
+Send {"data": <JSON object>, "version": <latest version>}.
+A successful PUT returns {"ok": true, "version": <new version>}.
+The maximum request body is 64 KiB.
+
+Load shared data on startup; save create, update and delete operations to
+PECEL instead of localStorage. Poll GET every 15 seconds and update the UI
+without a full page reload. Do not overwrite existing data with defaults.
+Handle network errors and HTTP 409 by fetching the latest data and
+resolving conflicts before retrying; never silently overwrite changes.
+Preserve the existing UI and functionality. Do not invent endpoints.
+
+Keep the admin key in a server-side environment secret, never in public
+HTML/JS, browser storage or a public repository. Use a trusted backend
+or serverless write service with authentication and authorization for
+writes. If the hosting is static only, explain the required separate
+backend and deployment steps; do not pretend frontend secrets are private.
+Do not require visitors to enter the API URL or admin key. Provide setup
+and deployment instructions and a two-device test.
+```
+
+**Important:** GET is public. Do not store private or sensitive information. The admin key permits writes to the whole project document; it is not a user login. A separate authenticated backend is required for controlled multi-user editing. Never paste a real secret into a public AI prompt or repository. A successful write in D1 does not automatically update the UI on other devices unless their app fetches the API.
+
+### Bahasa Indonesia
+
+PECEL menyediakan satu database JSON persisten bersama untuk setiap project. Semua pengunjung website yang sudah terintegrasi dapat membaca data yang sama. Sinkronisasi mendekati real-time melalui polling (disarankan setiap 15 detik), bukan WebSocket. Upload ZIP saja tidak otomatis menghubungkan kode aplikasi ke database.
+
+1. Buat project di PECEL dan simpan Project Key.
+2. Buka **Projects → Database / API**, masukkan key yang diminta, lalu aktifkan database.
+3. Salin URL API lengkap dan Database Admin Key. Rahasiakan key.
+4. Berikan prompt berikut beserta source code ke AI coding. Ganti placeholder secara lokal; jangan commit admin key atau menaruhnya di frontend publik.
+5. Deploy ZIP yang sudah terintegrasi. Konfigurasikan layanan backend penulisan secara terpisah bila diperlukan; hosting ZIP PECEL hanya statis. Uji dengan dua browser atau perangkat.
+
+#### Prompt universal AI (Bahasa Indonesia)
+
+```text
+Hubungkan aplikasi web saya yang sudah ada ke PECEL Database API.
+API URL: [URL_ENDPOINT_DATA_LENGKAP]
+Project name: [NAMA_PROJECT]
+Database Admin Key: [ADMIN_KEY_DI_SECRET_SERVER]
+
+GET URL API lengkap untuk menerima {"data": {}, "version": 0}.
+PUT ke URL yang sama dengan Content-Type: application/json dan
+Authorization: Bearer <Database Admin Key>.
+Kirim {"data": <objek JSON>, "version": <versi terbaru>}.
+PUT berhasil mengembalikan {"ok": true, "version": <versi baru>}.
+Ukuran maksimal request body adalah 64 KiB.
+
+Muat data bersama saat aplikasi dibuka. Simpan operasi tambah, ubah,
+dan hapus ke PECEL, bukan localStorage. Poll GET setiap 15 detik dan
+perbarui tampilan tanpa reload halaman. Jangan timpa data lama dengan
+nilai default. Tangani kegagalan jaringan dan HTTP 409 dengan mengambil
+data terbaru dan menyelesaikan konflik sebelum mencoba lagi; jangan
+menimpa perubahan pengguna lain secara diam-diam. Pertahankan UI dan
+fitur yang ada. Jangan mengarang endpoint.
+
+Simpan admin key sebagai secret environment di server, bukan di HTML/JS
+publik, penyimpanan browser, atau repository publik. Gunakan backend
+atau layanan serverless tepercaya dengan autentikasi dan otorisasi untuk
+penulisan. Jika hosting hanya statis, jelaskan kebutuhan backend terpisah
+dan langkah deploy; jangan menganggap secret frontend itu rahasia.
+Pengunjung tidak perlu memasukkan URL API atau admin key. Berikan
+panduan setup, deploy, dan pengujian dengan dua perangkat.
+```
+
+**Penting:** GET bersifat publik. Jangan simpan data pribadi atau sensitif. Admin key memberi akses tulis ke seluruh dokumen project, bukan akun login pengguna. Untuk pengeditan banyak pengguna dengan izin terkontrol, diperlukan backend terautentikasi terpisah. Jangan masukkan secret asli ke prompt AI publik atau repository. Data yang berhasil masuk D1 tidak otomatis tampil di perangkat lain jika aplikasi tidak mengambil API.
