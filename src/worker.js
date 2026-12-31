@@ -66,6 +66,17 @@ export default {async fetch(request,env){
  const url=new URL(request.url);
  if(!url.pathname.startsWith('/api/'))return env.ASSETS.fetch(request);
  if(url.pathname==='/api/health'&&request.method==='GET')return reply({ok:true});
+ if(url.pathname==='/api/project'&&request.method==='DELETE'){
+ try{
+ if(!env.CLOUDFLARE_ACCOUNT_ID||!env.CLOUDFLARE_API_TOKEN||!env.PECEL_DEMO_KEY||!env.PROJECT_SIGNING_KEY)fail('Konfigurasi backend belum lengkap.',503);
+ if(!await equal(request.headers.get('X-Pecel-Key')||'',env.PECEL_DEMO_KEY))fail('Kunci demo tidak valid.',403);
+ const name=(request.headers.get('X-Project-Name')||'').trim().toLowerCase();
+ if(!/^[a-z0-9](?:[a-z0-9-]{0,56}[a-z0-9])?$/.test(name))fail('Nama project tidak valid.');
+ if(!await equal(request.headers.get('X-Project-Key')||'',await sign(env,name)))fail('Project Key tidak valid.',403);
+ await cf(env,'/accounts/'+encodeURIComponent(env.CLOUDFLARE_ACCOUNT_ID)+'/pages/projects/'+encodeURIComponent(name)+'?force=true',{method:'DELETE'});
+ return reply({ok:true});
+ }catch(e){return reply({error:e.status?e.message:'Penghapusan gagal.'},e.status||500);}
+ }
  if(url.pathname!=='/api/deploy'||request.method!=='POST')return reply({error:'Tidak ditemukan.'},404);
  try{
  if(!env.CLOUDFLARE_ACCOUNT_ID||!env.CLOUDFLARE_API_TOKEN||!env.PECEL_DEMO_KEY||!env.PROJECT_SIGNING_KEY)fail('Konfigurasi backend belum lengkap.',503);
